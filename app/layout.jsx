@@ -22,31 +22,38 @@ const ibmPlexMono = IBM_Plex_Mono({
 const ibmPlexSans = IBM_Plex_Sans({
     subsets: ["latin"],
     variable: "--font-body",
-    weight: ["300", "400", "500", "600", "700"],
+    weight: ["400", "500", "600"],
     display: "swap",
 });
+
+export const viewport = {
+    width: "device-width",
+    initialScale: 1,
+    themeColor: "#0B0D12",
+};
 
 export async function generateMetadata() {
     const { profile, siteSettings } = await getPublicPortfolioData();
     const title =
         siteSettings?.seo_title ||
-        `${profile?.name || "Kevin Adiputra"} | Data Science, Machine Learning & MLOps Portfolio`;
+        `${profile?.name || "Kevin Adiputra Mahesa"} — Data Science, Machine Learning & MLOps`;
     const description =
         siteSettings?.seo_description ||
         profile?.bio ||
-        "Portfolio of Kevin Adiputra Mahesa, Computer Systems undergraduate specializing in Data Science, Machine Learning, and MLOps pipelines.";
-    const siteName = siteSettings?.site_name || "Kevin Adiputra Portfolio";
-    const ogImage = siteSettings?.og_image_url || "/og-image.jpg";
+        "Portfolio of Kevin Adiputra Mahesa, Computer Systems undergraduate at Universitas Sriwijaya focused on Data Science, Machine Learning, MLOps, and Cloud Infrastructure.";
+    const siteName = siteSettings?.site_name || "Kevin Adiputra Mahesa";
+    const ogImage = siteSettings?.og_image_url || "/profile-picture.jpg";
     const favicon = siteSettings?.favicon_url || "/favicon.ico";
+    const baseUrl = profile?.website || "https://kevin-adiputra-mahesa.vercel.app";
 
     return {
         title,
         description,
         keywords:
-            "Kevin Adiputra, Machine Learning, Data Science, MLOps, Deep Learning, NLP, Computer Vision, Python, Apache Airflow, Portfolio",
-        authors: [{ name: profile?.name || "Kevin Adiputra" }],
-        creator: profile?.name || "Kevin Adiputra",
-        publisher: profile?.name || "Kevin Adiputra",
+            "Kevin Adiputra Mahesa, Universitas Sriwijaya, Machine Learning, Data Science, MLOps, Data Analytics, Cloud Infrastructure, Apache Airflow, MLflow, Python",
+        authors: [{ name: profile?.name || "Kevin Adiputra Mahesa" }],
+        creator: profile?.name || "Kevin Adiputra Mahesa",
+        publisher: profile?.name || "Kevin Adiputra Mahesa",
         icons: {
             icon: favicon,
         },
@@ -55,14 +62,14 @@ export async function generateMetadata() {
             address: false,
             telephone: false,
         },
-        metadataBase: new URL(profile?.website || "https://kevin-adiputra-portfolio.vercel.app"),
+        metadataBase: new URL(baseUrl),
         alternates: {
             canonical: "/",
         },
         openGraph: {
             title,
             description,
-            url: profile?.website || "https://kevin-adiputra-portfolio.vercel.app",
+            url: baseUrl,
             siteName,
             images: [
                 {
@@ -74,6 +81,12 @@ export async function generateMetadata() {
             ],
             locale: "en_US",
             type: "website",
+        },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+            images: [ogImage],
         },
         robots: {
             index: true,
@@ -90,9 +103,9 @@ export default async function RootLayout({ children }) {
             lang="en"
             className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} ${ibmPlexSans.variable}`}
         >
-            <body className="antialiased font-body bg-primary text-white/90 overflow-x-hidden">
+            <body className="antialiased font-body bg-primary text-ink overflow-x-hidden">
                 <a href="#main-content" className="skip-link">
-                    Skip to content
+                    Skip to main content
                 </a>
                 <ProfileProvider
                     initialProfile={portfolioData.profile}

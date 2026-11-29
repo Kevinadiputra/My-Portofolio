@@ -13,6 +13,6 @@ export async function proxy(request) {
 export const config = {
     matcher: [
         "/admin/:path*",
-        "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+        "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|html)$).*)",
     ],
 };

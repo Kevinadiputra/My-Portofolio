@@ -3,19 +3,6 @@
 import { useRef, useState } from "react";
 import { AlertCircle, CheckCircle, Github, Linkedin, Mail, MapPin, Phone, Send, X } from "lucide-react";
 import { useProfile } from "@/context/ProfileContext";
-import { motion } from "framer-motion";
-
-const fadeUpVariants = {
-    hidden: { opacity: 0, y: 12 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            duration: 0.45,
-            ease: [0.22, 1, 0.36, 1],
-        },
-    },
-};
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -52,7 +39,7 @@ const Contact = () => {
     const targetPhone = profile?.phone || "+62 821-8185-7340";
 
     const mailtoHref = `mailto:${targetEmail}?subject=${encodeURIComponent(
-        formData.subject || "Pesan dari website"
+        formData.subject || "Portfolio Inquiry"
     )}&body=${encodeURIComponent(
         `Hi ${profile?.name?.split(" ")[0] || "Kevin"},\n\nName: ${formData.name}\nEmail: ${
             formData.email
@@ -64,14 +51,14 @@ const Contact = () => {
         if (isSubmitting) return;
 
         const localErrors = {};
-        if (formData.name.trim().length < 2) localErrors.name = "Nama minimal 2 karakter.";
-        if (!EMAIL_PATTERN.test(formData.email.trim())) localErrors.email = "Format email tidak valid.";
-        if (!formData.subject.trim()) localErrors.subject = "Subjek wajib diisi.";
-        if (formData.message.trim().length < 10) localErrors.message = "Pesan minimal 10 karakter.";
+        if (formData.name.trim().length < 2) localErrors.name = "Name must be at least 2 characters.";
+        if (!EMAIL_PATTERN.test(formData.email.trim())) localErrors.email = "Please enter a valid email address.";
+        if (!formData.subject.trim()) localErrors.subject = "Subject is required.";
+        if (formData.message.trim().length < 10) localErrors.message = "Message must be at least 10 characters.";
 
         setFieldErrors(localErrors);
         if (Object.keys(localErrors).length > 0) {
-            showNotification("error", "Periksa kembali isian formulir sebelum mengirim.");
+            showNotification("error", "Please review the highlighted fields before sending.");
             return;
         }
 
@@ -91,7 +78,7 @@ const Contact = () => {
 
             if (!response.ok) {
                 if (payload.fieldErrors) setFieldErrors(payload.fieldErrors);
-                throw new Error(payload.error || "Gagal mengirim pesan.");
+                throw new Error(payload.error || "Unable to send message.");
             }
 
             setFormData({ name: "", email: "", subject: "", message: "" });
@@ -99,12 +86,12 @@ const Contact = () => {
             setFieldErrors({});
             showNotification(
                 "success",
-                "Pesan terkirim. Terima kasih, saya akan membalas melalui email."
+                "Message received. Thank you — I will respond via email shortly."
             );
         } catch (error) {
             showNotification(
                 "error",
-                error.message || "Gagal mengirim pesan. Coba lagi atau kirim langsung lewat email."
+                error.message || "Unable to send message right now. Please try email directly."
             );
         } finally {
             setIsSubmitting(false);
@@ -142,80 +129,69 @@ const Contact = () => {
             icon: Linkedin,
             href:
                 profile?.linkedin ||
-                "https://www.linkedin.com/in/kevin-adiputra-mahesa-8339911b3/",
+                "https://www.linkedin.com/in/kevin-adiputra-mahesa",
             label: "LinkedIn",
         },
     ];
 
     return (
-        <section id="contact" className="relative bg-primary py-24">
+        <section id="contact" className="relative bg-secondary py-20 sm:py-24">
             <div className="section-shell">
                 <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
-                        <p className="font-mono text-xs uppercase tracking-wider text-accent mb-2 font-semibold">
-                            06 / Contact
-                        </p>
-                        <motion.h2
-                            initial="hidden"
-                            whileInView="visible"
-                            viewport={{ once: true, margin: "-80px" }}
-                            variants={fadeUpVariants}
-                            className="h2 text-white"
-                        >
-                            Discuss a Role, Dataset, or Project
-                        </motion.h2>
+                        <p className="section-kicker mb-2.5">07 / Contact</p>
+                        <h2 className="h2">Get in Touch</h2>
                     </div>
-                    <p className="text-sm sm:text-base text-white/65 max-w-xl">
-                        Open to Data Science, Machine Learning, and MLOps opportunities, internships, and technical collaborations.
+                    <p className="section-copy">
+                        Open to Data Science, Machine Learning, MLOps, and Cloud Infrastructure roles, internships, or applied technical collaborations.
                     </p>
                 </div>
 
-                <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-                    <div className="space-y-6">
-                        <div className="rounded-xl border border-white/[0.08] bg-secondary/80 p-6 shadow-md">
-                            <div className="mb-2 flex items-center gap-2.5">
-                                <span className="h-2 w-2 rounded-full bg-accent" />
-                                <span className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
-                                    {profile?.availabilityStatus || "Available for Projects & Roles"}
-                                </span>
+                <div className="grid gap-10 lg:grid-cols-12 lg:gap-14 items-start">
+                    {/* Left Column: Direct Channels Ledger */}
+                    <div className="lg:col-span-5 space-y-8">
+                        <div className="space-y-3 border-l-2 border-accent pl-4">
+                            <div className="text-xs font-mono text-accent uppercase tracking-wider">
+                                {profile?.availabilityStatus || "Open to Data Science, ML & MLOps roles"}
                             </div>
-                            <p className="text-sm leading-relaxed text-white/70">
-                                Reach out directly via email or LinkedIn to discuss machine learning systems,
-                                data pipelines, or full-time/internship positions.
+                            <p className="text-sm text-ink-muted leading-relaxed">
+                                Reach out via email, LinkedIn, or the form alongside to discuss an opportunity, dataset, or technical role.
                             </p>
                         </div>
 
-                        <div className="space-y-3">
+                        <dl className="divide-y divide-ink/10 border-t border-b border-ink/10">
                             {contactInfo.map((info) => {
                                 const Icon = info.icon;
-                                const Wrapper = info.link ? "a" : "div";
                                 return (
-                                    <Wrapper
-                                        key={info.title}
-                                        {...(info.link ? { href: info.link } : {})}
-                                        className="rounded-xl border border-white/[0.08] bg-secondary/60 hover:border-accent/40 flex items-center gap-4 p-4 transition-colors shadow-sm"
-                                    >
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/25 bg-accent/10 text-accent shrink-0">
-                                            <Icon size={18} />
-                                        </div>
+                                    <div key={info.title} className="py-4 flex items-center gap-3.5">
+                                        <Icon size={16} className="text-accent shrink-0" />
                                         <div className="min-w-0">
-                                            <h3 className="text-xs font-mono uppercase tracking-wider text-white/50">
+                                            <dt className="text-[11px] font-mono uppercase tracking-wider text-ink-subtle">
                                                 {info.title}
-                                            </h3>
-                                            <p className="text-sm font-medium text-white truncate">
-                                                {info.content}
-                                            </p>
+                                            </dt>
+                                            <dd className="text-sm text-ink font-medium truncate mt-0.5">
+                                                {info.link ? (
+                                                    <a
+                                                        href={info.link}
+                                                        className="hover:text-accent transition-colors"
+                                                    >
+                                                        {info.content}
+                                                    </a>
+                                                ) : (
+                                                    info.content
+                                                )}
+                                            </dd>
                                         </div>
-                                    </Wrapper>
+                                    </div>
                                 );
                             })}
-                        </div>
+                        </dl>
 
                         <div>
-                            <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-white/55">
-                                Direct Profiles
+                            <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-ink-subtle">
+                                Profiles
                             </h3>
-                            <div className="flex gap-3">
+                            <div className="flex flex-wrap gap-3">
                                 {socialLinks.map((social) => {
                                     const Icon = social.icon;
                                     return (
@@ -224,7 +200,7 @@ const Contact = () => {
                                             href={social.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 hover:border-accent text-xs font-mono text-white/80 hover:text-accent bg-secondary/70 transition-colors shadow-sm"
+                                            className="btn btn-sm btn-tertiary"
                                             aria-label={social.label}
                                         >
                                             <Icon size={15} />
@@ -236,13 +212,17 @@ const Contact = () => {
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-white/[0.08] bg-secondary/80 p-6 md:p-8 shadow-xl">
-                        <h3 className="font-display text-lg font-bold mb-5 text-white">
+                    {/* Right Column: Message Form */}
+                    <div className="lg:col-span-7 rounded-md border border-ink/12 bg-primary p-5 sm:p-8">
+                        <h3 className="font-display text-lg font-semibold mb-5 text-ink">
                             Send a Direct Message
                         </h3>
 
                         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                            <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                            <div
+                                className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
+                                aria-hidden="true"
+                            >
                                 <label htmlFor="website">Website</label>
                                 <input
                                     type="text"
@@ -254,11 +234,12 @@ const Contact = () => {
                                     autoComplete="off"
                                 />
                             </div>
+
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label
                                         htmlFor="name"
-                                        className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/70"
+                                        className="mb-1.5 block text-xs font-medium text-ink-muted"
                                     >
                                         Name *
                                     </label>
@@ -271,11 +252,11 @@ const Contact = () => {
                                         required
                                         aria-invalid={Boolean(fieldErrors.name)}
                                         aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                                        className="input-control text-sm"
+                                        className="input-control"
                                         placeholder="Your name"
                                     />
                                     {fieldErrors.name && (
-                                        <p id="name-error" className="mt-1.5 text-[11px] text-red-300">
+                                        <p id="name-error" className="mt-1.5 text-xs text-red-300">
                                             {fieldErrors.name}
                                         </p>
                                     )}
@@ -283,7 +264,7 @@ const Contact = () => {
                                 <div>
                                     <label
                                         htmlFor="email"
-                                        className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/70"
+                                        className="mb-1.5 block text-xs font-medium text-ink-muted"
                                     >
                                         Email *
                                     </label>
@@ -296,11 +277,11 @@ const Contact = () => {
                                         required
                                         aria-invalid={Boolean(fieldErrors.email)}
                                         aria-describedby={fieldErrors.email ? "email-error" : undefined}
-                                        className="input-control text-sm"
+                                        className="input-control"
                                         placeholder="you@example.com"
                                     />
                                     {fieldErrors.email && (
-                                        <p id="email-error" className="mt-1.5 text-[11px] text-red-300">
+                                        <p id="email-error" className="mt-1.5 text-xs text-red-300">
                                             {fieldErrors.email}
                                         </p>
                                     )}
@@ -310,7 +291,7 @@ const Contact = () => {
                             <div>
                                 <label
                                     htmlFor="subject"
-                                    className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/70"
+                                    className="mb-1.5 block text-xs font-medium text-ink-muted"
                                 >
                                     Subject *
                                 </label>
@@ -323,11 +304,11 @@ const Contact = () => {
                                     required
                                     aria-invalid={Boolean(fieldErrors.subject)}
                                     aria-describedby={fieldErrors.subject ? "subject-error" : undefined}
-                                    className="input-control text-sm"
+                                    className="input-control"
                                     placeholder="Role opportunity, project, or collaboration"
                                 />
                                 {fieldErrors.subject && (
-                                    <p id="subject-error" className="mt-1.5 text-[11px] text-red-300">
+                                    <p id="subject-error" className="mt-1.5 text-xs text-red-300">
                                         {fieldErrors.subject}
                                     </p>
                                 )}
@@ -336,7 +317,7 @@ const Contact = () => {
                             <div>
                                 <label
                                     htmlFor="message"
-                                    className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/70"
+                                    className="mb-1.5 block text-xs font-medium text-ink-muted"
                                 >
                                     Message *
                                 </label>
@@ -349,11 +330,11 @@ const Contact = () => {
                                     rows={5}
                                     aria-invalid={Boolean(fieldErrors.message)}
                                     aria-describedby={fieldErrors.message ? "message-error" : undefined}
-                                    className="input-control resize-none text-sm"
-                                    placeholder="Share context about the role, dataset, or problem you are working on."
+                                    className="input-control resize-none"
+                                    placeholder="Share context about the role, dataset, or system you are working on."
                                 />
                                 {fieldErrors.message && (
-                                    <p id="message-error" className="mt-1.5 text-[11px] text-red-300">
+                                    <p id="message-error" className="mt-1.5 text-xs text-red-300">
                                         {fieldErrors.message}
                                     </p>
                                 )}
@@ -362,7 +343,7 @@ const Contact = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className={`btn btn-accent w-full gap-2 font-mono text-xs uppercase tracking-wider ${
+                                className={`btn btn-accent w-full ${
                                     isSubmitting ? "cursor-not-allowed opacity-70" : ""
                                 }`}
                             >
@@ -370,13 +351,13 @@ const Contact = () => {
                                 <span>{isSubmitting ? "Sending…" : "Send Message"}</span>
                             </button>
 
-                            <p className="text-center text-[11px] leading-relaxed text-white/45">
-                                Trouble sending?{" "}
+                            <p className="text-center text-xs text-ink-subtle pt-1">
+                                Prefer your own email app?{" "}
                                 <a
                                     href={mailtoHref}
-                                    className="text-accent underline underline-offset-2 transition-colors hover:text-accent-hover"
+                                    className="text-accent underline underline-offset-2 hover:text-accent-hover transition-colors"
                                 >
-                                    Use your email client instead
+                                    Compose email directly
                                 </a>
                             </p>
                         </form>
@@ -386,10 +367,10 @@ const Contact = () => {
                 {notification.show && (
                     <div
                         role="status"
-                        className={`fixed bottom-8 right-4 z-50 max-w-md border p-4 shadow-2xl md:right-8 ${
+                        className={`fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-md rounded-md border p-4 ${
                             notification.type === "success"
-                                ? "border-accent/40 bg-secondary text-white"
-                                : "border-red-400/40 bg-red-950 text-white"
+                                ? "border-accent/50 bg-secondary text-ink"
+                                : "border-red-400/50 bg-red-950 text-ink"
                         }`}
                     >
                         <div className="flex items-start gap-3">
@@ -404,7 +385,7 @@ const Contact = () => {
                                 onClick={() =>
                                     setNotification({ show: false, type: "success", message: "" })
                                 }
-                                className="text-white/70 hover:text-white"
+                                className="text-ink-muted hover:text-ink p-1"
                                 aria-label="Dismiss notification"
                             >
                                 <X size={15} />

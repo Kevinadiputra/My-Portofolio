@@ -4,19 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Github, FolderGit2 } from "lucide-react";
 import { useProjects } from "@/context/ProjectsContext";
-import { motion } from "framer-motion";
-
-const fadeUpVariants = {
-    hidden: { opacity: 0, y: 12 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-            duration: 0.45,
-            ease: [0.22, 1, 0.36, 1],
-        },
-    },
-};
+import PortfolioImage from "@/components/PortfolioImage";
 
 const CATEGORY_LABELS = {
     "deep-learning": "Deep Learning",
@@ -43,8 +31,8 @@ const Projects = () => {
 
     const filters = useMemo(() => {
         const base = [
-            { key: "all", label: "All Projects" },
-            { key: "featured", label: "Featured Case Studies" },
+            { key: "all", label: "All Work" },
+            { key: "featured", label: "Selected Case Studies" },
             { key: "mlops", label: "MLOps" },
             { key: "data-engineering", label: "Data Engineering" },
             { key: "data-science", label: "Data Science" },
@@ -88,10 +76,10 @@ const Projects = () => {
 
     if (loading) {
         return (
-            <section id="projects" className="relative bg-primary py-24 border-b border-white/10">
+            <section id="projects" className="relative bg-primary py-20 sm:py-24 border-b border-ink/10">
                 <div className="section-shell grid gap-6 md:grid-cols-2">
                     {[0, 1, 2, 3].map((item) => (
-                        <div key={item} className="skeleton h-80" />
+                        <div key={item} className="skeleton h-72" />
                     ))}
                 </div>
             </section>
@@ -99,35 +87,24 @@ const Projects = () => {
     }
 
     return (
-        <section id="projects" className="relative bg-primary py-24 text-white border-b border-white/10">
-            <div className="section-shell relative z-10">
-                {/* Section Header */}
-                <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <section id="projects" className="relative bg-primary py-20 sm:py-24 text-ink border-b border-ink/10">
+            <div className="section-shell">
+                {/* Editorial Section Header */}
+                <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
-                        <span className="font-mono text-xs uppercase tracking-wider text-accent mb-2 block font-semibold">
-                            02 / Selected Work & Case Studies
-                        </span>
-                        <motion.h2
-                            initial="hidden"
-                            whileInView="visible"
-                            viewport={{ once: true, margin: "-80px" }}
-                            variants={fadeUpVariants}
-                            className="h2 text-white"
-                        >
-                            Projects & Engineering Evidence
-                        </motion.h2>
+                        <p className="section-kicker mb-2.5">02 / Selected Work</p>
+                        <h2 className="h2">Case Studies & Engineering Evidence</h2>
                     </div>
-                    <p className="text-white/65 font-body text-sm sm:text-base leading-relaxed max-w-xl">
-                        Each case study documents the problem statement, technical approach, core stack, and
-                        verifiable evaluation metrics.
+                    <p className="section-copy">
+                        Documented systems across predictive modeling, spatial analytics, automated ETL pipelines, and MLOps infrastructure — including real evaluation outputs and screenshots.
                     </p>
                 </div>
 
-                {/* Category Filter Tabs */}
+                {/* Hairline Category Filter Tabs */}
                 <div
                     role="tablist"
                     aria-label="Filter projects by category"
-                    className="mb-12 flex flex-wrap gap-2 border-b border-white/[0.08] pb-5"
+                    className="mb-10 flex flex-wrap gap-x-5 gap-y-2 border-b border-ink/10 pb-3"
                 >
                     {filters.map((filterOption) => {
                         const isActive = filter === filterOption.key;
@@ -139,19 +116,15 @@ const Projects = () => {
                                 aria-selected={isActive}
                                 key={filterOption.key}
                                 onClick={() => setFilter(filterOption.key)}
-                                className={`px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider rounded-lg border transition-all duration-150 ${
+                                className={`py-1.5 text-sm font-medium border-b-2 transition-colors min-h-[40px] ${
                                     isActive
-                                        ? "border-accent/40 bg-accent/15 text-accent font-semibold shadow-sm"
-                                        : "border-white/10 bg-secondary/80 text-white/65 hover:border-white/20 hover:text-white"
+                                        ? "border-accent text-ink"
+                                        : "border-transparent text-ink-muted hover:text-ink"
                                 }`}
                             >
                                 <span>{filterOption.label}</span>
-                                <span
-                                    className={`ml-1.5 text-[10px] ${
-                                        isActive ? "text-accent/90" : "text-white/40"
-                                    }`}
-                                >
-                                    ({count})
+                                <span className="ml-1.5 font-mono text-xs text-ink-subtle">
+                                    {count}
                                 </span>
                             </button>
                         );
@@ -159,56 +132,45 @@ const Projects = () => {
                 </div>
 
                 {filteredProjects.length === 0 ? (
-                    <div className="border border-white/10 p-14 text-center bg-secondary/40">
-                        <FolderGit2 size={28} className="text-accent mx-auto mb-3" />
-                        <h3 className="font-display text-lg font-bold text-white">
+                    <div className="border border-ink/10 p-12 text-center bg-secondary rounded-md">
+                        <FolderGit2 size={24} className="text-accent mx-auto mb-3" />
+                        <h3 className="font-display text-lg font-semibold text-ink">
                             No projects in this category
                         </h3>
-                        <p className="text-white/55 font-mono text-xs mt-1">
-                            Select another filter above to view all documented projects.
+                        <p className="text-ink-muted text-sm mt-1">
+                            Select another filter above to inspect all documented case studies.
                         </p>
                     </div>
                 ) : (
                     <div className="space-y-16">
-                        {/* Featured Case Studies */}
+                        {/* Featured Editorial Case Studies */}
                         {featuredList.length > 0 && (
-                            <div className="space-y-8">
-                                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-accent font-semibold">
-                                        Featured Case Studies ({featuredList.length})
-                                    </h3>
-                                    <span className="font-mono text-[11px] text-white/45">
-                                        Primary Engineering Systems
-                                    </span>
-                                </div>
-
-                                <div className="grid gap-8">
-                                    {featuredList.map((project, index) => (
-                                        <FeaturedProjectCard
-                                            key={project.id || project.slug}
-                                            project={project}
-                                            index={index}
-                                        />
-                                    ))}
-                                </div>
+                            <div className="divide-y divide-ink/10 border-b border-ink/10">
+                                {featuredList.map((project, index) => (
+                                    <FeaturedProjectSpread
+                                        key={project.id || project.slug}
+                                        project={project}
+                                        index={index}
+                                    />
+                                ))}
                             </div>
                         )}
 
-                        {/* Additional / Technical Archive Projects */}
+                        {/* Additional Experiments & Models */}
                         {standardList.length > 0 && (
-                            <div className="space-y-8">
-                                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                                    <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-white/75 font-semibold">
-                                        Additional Experiments & Models ({standardList.length})
+                            <div className="space-y-6 pt-2">
+                                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/10 pb-3">
+                                    <h3 className="font-display text-lg sm:text-xl font-semibold text-ink">
+                                        Additional Experiments & Applied Models
                                     </h3>
-                                    <span className="font-mono text-[11px] text-white/45">
-                                        Applied Deep Learning & NLP
+                                    <span className="font-mono text-xs text-ink-subtle">
+                                        {standardList.length} documented notebooks
                                     </span>
                                 </div>
 
-                                <div className="grid gap-6 md:grid-cols-2">
+                                <div className="grid gap-8 md:grid-cols-2">
                                     {standardList.map((project, index) => (
-                                        <StandardProjectCard
+                                        <CompactProjectEntry
                                             key={project.id || project.slug}
                                             project={project}
                                             index={index + featuredList.length}
@@ -224,131 +186,121 @@ const Projects = () => {
     );
 };
 
-function FeaturedProjectCard({ project, index }) {
+function FeaturedProjectSpread({ project, index }) {
     const hasGithub = project.githubUrl && project.githubUrl !== "#";
     const hasLive = project.liveUrl && project.liveUrl !== "#";
     const topMetrics = Array.isArray(project.metrics) ? project.metrics.slice(0, 4) : [];
+    const reverseDesktop = index % 2 === 1;
 
     return (
-        <motion.article
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={fadeUpVariants}
-            className="group rounded-2xl border border-white/[0.08] bg-secondary/80 hover:border-accent/35 transition-all duration-200 shadow-xl overflow-hidden"
-        >
-            <div className="grid lg:grid-cols-[0.95fr_1.25fr] gap-0">
-                {/* Project Visual */}
-                <Link
-                    href={`/projects/${project.slug}`}
-                    className="relative block bg-primary border-b lg:border-b-0 lg:border-r border-white/[0.08] overflow-hidden aspect-[16/10] lg:aspect-auto lg:min-h-[320px]"
-                    aria-label={`View ${project.title} case study`}
-                >
-                    <img
-                        src={project.image}
-                        alt={project.title}
-                        loading={index < 2 ? "eager" : "lazy"}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        <span className="px-2.5 py-1 bg-primary/90 backdrop-blur-sm rounded-md border border-accent/30 font-mono text-[10px] uppercase tracking-wider text-accent font-semibold">
-                            Featured · {formatCategory(project.category)}
-                        </span>
-                        {project.year && (
-                            <span className="px-2 py-1 bg-primary/90 backdrop-blur-sm rounded-md border border-white/15 font-mono text-[10px] text-white/80">
-                                {project.year}
-                            </span>
-                        )}
+        <article className="py-10 sm:py-12 first:pt-2">
+            <div className="grid lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+                {/* Visual Frame */}
+                <div className={`lg:col-span-5 ${reverseDesktop ? "lg:order-2" : ""}`}>
+                    <Link
+                        href={`/projects/${project.slug}`}
+                        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-md bg-secondary border border-ink/12 hover:border-accent/50 transition-colors"
+                        aria-label={`Open case study for ${project.title}`}
+                    >
+                        <PortfolioImage
+                            src={project.image}
+                            alt={project.title}
+                            fill
+                            priority={index === 0}
+                            sizes="(max-width: 1024px) 100vw, 42vw"
+                            className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                    </Link>
+                    <div className="mt-2.5 flex items-center justify-between text-xs text-ink-subtle font-mono">
+                        <span>Figure {String(index + 1).padStart(2, "0")}</span>
+                        <span>{formatCategory(project.category)}</span>
                     </div>
-                </Link>
+                </div>
 
-                {/* Case Study Details */}
-                <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
-                    <div className="space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-white/50">
-                            <span>
-                                {String(index + 1).padStart(2, "0")} :{" "}
-                                {project.projectRole || "ML Engineer & Data Scientist"}
+                {/* Editorial Case Study Narrative */}
+                <div className={`lg:col-span-7 flex flex-col gap-5 ${reverseDesktop ? "lg:order-1" : ""}`}>
+                    <div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-subtle mb-2">
+                            <span className="text-accent">
+                                {String(index + 1).padStart(2, "0")} · {project.year || "2026"}
                             </span>
-                            <span className="text-accent font-medium">{project.status || "Completed"}</span>
+                            <span>{project.projectRole || "ML Engineer & Data Scientist"}</span>
+                            <span>·</span>
+                            <span>{project.status || "Completed"}</span>
                         </div>
 
-                        <Link href={`/projects/${project.slug}`} className="block group/title">
-                            <h4 className="font-display text-xl sm:text-2xl font-bold text-white group-hover/title:text-accent transition-colors leading-snug">
+                        <Link href={`/projects/${project.slug}`} className="group block">
+                            <h3 className="font-display text-xl sm:text-2xl font-semibold text-ink group-hover:text-accent transition-colors leading-snug">
                                 {project.title}
-                            </h4>
+                            </h3>
                         </Link>
 
-                        <p className="text-sm text-white/75 leading-relaxed">
+                        <p className="mt-2.5 text-sm sm:text-[15px] text-ink-muted leading-[1.65] max-w-[62ch]">
                             {project.description || project.tagline}
                         </p>
+                    </div>
 
-                        {/* Problem & Approach Summary */}
-                        <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                    {/* Problem & Technical Approach */}
+                    {(project.challenge || project.solution) && (
+                        <div className="grid sm:grid-cols-2 gap-4 pt-1">
                             {project.challenge && (
-                                <div className="border-l-2 border-white/20 pl-3 py-0.5">
-                                    <div className="font-mono text-[10px] uppercase tracking-wider text-white/45">
-                                        Problem Addressed
+                                <div className="border-l border-ink/20 pl-3.5">
+                                    <div className="font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
+                                        Problem
                                     </div>
-                                    <p className="text-xs text-white/70 mt-1 line-clamp-3 leading-relaxed">
+                                    <p className="text-xs sm:text-[13px] text-ink-muted mt-1 line-clamp-3 leading-relaxed">
                                         {project.challenge}
                                     </p>
                                 </div>
                             )}
                             {project.solution && (
-                                <div className="border-l-2 border-accent pl-3 py-0.5">
-                                    <div className="font-mono text-[10px] uppercase tracking-wider text-accent">
-                                        Technical Approach
+                                <div className="border-l border-accent/60 pl-3.5">
+                                    <div className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                                        Approach
                                     </div>
-                                    <p className="text-xs text-white/70 mt-1 line-clamp-3 leading-relaxed">
+                                    <p className="text-xs sm:text-[13px] text-ink-muted mt-1 line-clamp-3 leading-relaxed">
                                         {project.solution}
                                     </p>
                                 </div>
                             )}
                         </div>
+                    )}
 
-                        {/* Verifiable Results / Metrics */}
-                        {topMetrics.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                                {topMetrics.map((metric, mIdx) => (
-                                    <div
-                                        key={mIdx}
-                                        className="rounded-lg border border-white/[0.08] bg-primary/70 px-3 py-2 shadow-sm"
-                                    >
-                                        <div className="font-display text-sm sm:text-base font-bold text-accent leading-tight">
-                                            {metric.value}
-                                        </div>
-                                        <div className="font-mono text-[10px] text-white/55 truncate mt-0.5">
-                                            {metric.label}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    {/* Verifiable Quantitative Outcomes */}
+                    {topMetrics.length > 0 && (
+                        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-ink/10 py-3.5">
+                            {topMetrics.map((metric, mIdx) => (
+                                <div key={mIdx}>
+                                    <dd className="font-display text-base sm:text-lg font-semibold text-ink tabular-nums leading-tight">
+                                        {metric.value}
+                                    </dd>
+                                    <dt className="text-[11px] text-ink-subtle mt-0.5 leading-snug">
+                                        {metric.label}
+                                    </dt>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
 
-                    {/* Footer: Technologies & Action Links */}
-                    <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    {/* Stack & Action Links */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex flex-wrap gap-1.5">
                             {(project.technologies || []).slice(0, 6).map((tech) => (
-                                <span
-                                    key={tech}
-                                    className="font-mono text-[11px] px-2.5 py-0.5 rounded-md border border-white/10 bg-primary/70 text-white/75"
-                                >
+                                <span key={tech} className="chip">
                                     {tech}
                                 </span>
                             ))}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <div className="flex flex-wrap items-center gap-3 shrink-0">
                             {hasGithub && (
                                 <a
                                     href={project.githubUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-primary/80 hover:border-accent hover:text-accent text-xs font-mono text-white/80 transition-colors shadow-sm"
+                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-ink-muted hover:text-accent transition-colors py-1.5"
                                 >
-                                    <Github size={13} />
+                                    <Github size={14} />
                                     <span>Repository</span>
                                 </a>
                             )}
@@ -357,15 +309,15 @@ function FeaturedProjectCard({ project, index }) {
                                     href={project.liveUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-primary/80 hover:border-accent hover:text-accent text-xs font-mono text-white/80 transition-colors shadow-sm"
+                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-ink-muted hover:text-accent transition-colors py-1.5"
                                 >
-                                    <ExternalLink size={13} />
+                                    <ExternalLink size={14} />
                                     <span>Live Demo</span>
                                 </a>
                             )}
                             <Link
                                 href={`/projects/${project.slug}`}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-accent bg-accent hover:bg-accent-hover text-primary text-xs font-mono font-semibold uppercase tracking-wider transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_2px_8px_rgba(104,212,204,0.2)]"
+                                className="btn btn-sm btn-accent"
                             >
                                 <span>Case Study</span>
                                 <ArrowUpRight size={14} />
@@ -374,144 +326,101 @@ function FeaturedProjectCard({ project, index }) {
                     </div>
                 </div>
             </div>
-        </motion.article>
+        </article>
     );
 }
 
-function StandardProjectCard({ project, index }) {
+function CompactProjectEntry({ project, index }) {
     const hasGithub = project.githubUrl && project.githubUrl !== "#";
     const hasLive = project.liveUrl && project.liveUrl !== "#";
     const topMetrics = Array.isArray(project.metrics) ? project.metrics.slice(0, 2) : [];
 
     return (
-        <motion.article
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={fadeUpVariants}
-            className="group rounded-xl border border-white/[0.08] bg-secondary/70 hover:border-accent/35 transition-all duration-200 shadow-lg overflow-hidden flex flex-col justify-between"
-        >
+        <article className="flex flex-col justify-between border border-ink/10 bg-secondary/70 rounded-md overflow-hidden hover:border-accent/40 transition-colors">
             <div>
                 <Link
                     href={`/projects/${project.slug}`}
-                    className="relative block aspect-[16/9] w-full overflow-hidden bg-primary border-b border-white/[0.08]"
+                    className="group relative block aspect-[16/9] w-full overflow-hidden bg-primary border-b border-ink/10"
                 >
-                    <img
+                    <PortfolioImage
                         src={project.image}
                         alt={project.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
                     />
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                        <span className="px-2.5 py-0.5 bg-primary/90 backdrop-blur-sm rounded-md border border-white/15 font-mono text-[10px] uppercase tracking-wider text-accent font-medium">
-                            {formatCategory(project.category)}
-                        </span>
-                        {project.year && (
-                            <span className="px-2 py-0.5 bg-primary/90 backdrop-blur-sm rounded-md border border-white/10 font-mono text-[10px] text-white/70">
-                                {project.year}
-                            </span>
-                        )}
-                    </div>
                 </Link>
 
-                <div className="p-6 space-y-4">
-                    <div className="flex items-center justify-between font-mono text-[11px] text-white/45">
-                        <span>
-                            {String(index + 1).padStart(2, "0")} :{" "}
-                            {project.projectRole || "ML Engineer"}
+                <div className="p-5 sm:p-6 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-ink-subtle">
+                        <span className="text-accent">
+                            {String(index + 1).padStart(2, "0")} · {formatCategory(project.category)}
                         </span>
-                        <span>{project.status || "Completed"}</span>
+                        <span>{project.year || "2024"}</span>
                     </div>
 
-                    <Link href={`/projects/${project.slug}`} className="block group/title">
-                        <h4 className="font-display text-lg sm:text-xl font-bold text-white group-hover/title:text-accent transition-colors leading-snug">
+                    <Link href={`/projects/${project.slug}`} className="group block">
+                        <h4 className="font-display text-lg font-semibold text-ink group-hover:text-accent transition-colors leading-snug">
                             {project.title}
                         </h4>
                     </Link>
 
-                    <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-ink-muted leading-relaxed line-clamp-3">
                         {project.description || project.tagline}
                     </p>
 
-                    {project.solution && (
-                        <div className="border-l-2 border-accent/60 pl-3 py-0.5">
-                            <span className="font-mono text-[10px] uppercase text-accent block">
-                                Approach
-                            </span>
-                            <p className="text-xs text-white/65 line-clamp-2 mt-0.5">
-                                {project.solution}
-                            </p>
-                        </div>
-                    )}
-
                     {topMetrics.length > 0 && (
-                        <div className="grid grid-cols-2 gap-2 pt-1">
+                        <dl className="grid grid-cols-2 gap-3 pt-2 border-t border-ink/[0.08]">
                             {topMetrics.map((metric, mIdx) => (
-                                <div
-                                    key={mIdx}
-                                    className="rounded-md border border-white/[0.08] bg-primary/60 px-3 py-2 shadow-sm"
-                                >
-                                    <div className="font-display text-sm font-bold text-accent">
+                                <div key={mIdx}>
+                                    <dd className="font-display text-sm sm:text-base font-semibold text-ink tabular-nums">
                                         {metric.value}
-                                    </div>
-                                    <div className="font-mono text-[10px] text-white/50 truncate">
+                                    </dd>
+                                    <dt className="text-[11px] text-ink-subtle truncate">
                                         {metric.label}
-                                    </div>
+                                    </dt>
                                 </div>
                             ))}
-                        </div>
+                        </dl>
                     )}
                 </div>
             </div>
 
-            <div className="px-6 pb-6 pt-4 border-t border-white/[0.08] space-y-4">
-                <div className="flex flex-wrap gap-1.5">
-                    {(project.technologies || []).slice(0, 5).map((tech) => (
-                        <span
-                            key={tech}
-                            className="font-mono text-[10px] px-2 py-0.5 rounded border border-white/10 bg-primary/60 text-white/70"
+            <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-ink/[0.08] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    {hasGithub && (
+                        <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-accent transition-colors py-1"
                         >
-                            {tech}
-                        </span>
-                    ))}
+                            <Github size={13} />
+                            <span>Code</span>
+                        </a>
+                    )}
+                    {hasLive && (
+                        <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-accent transition-colors py-1"
+                        >
+                            <ExternalLink size={13} />
+                            <span>Notebook</span>
+                        </a>
+                    )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-2">
-                        {hasGithub && (
-                            <a
-                                href={project.githubUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-white/15 hover:border-accent hover:text-accent text-xs font-mono text-white/75 transition-colors"
-                            >
-                                <Github size={12} />
-                                <span>Code</span>
-                            </a>
-                        )}
-                        {hasLive && (
-                            <a
-                                href={project.liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-white/15 hover:border-accent hover:text-accent text-xs font-mono text-white/75 transition-colors"
-                            >
-                                <ExternalLink size={12} />
-                                <span>Demo / Notebook</span>
-                            </a>
-                        )}
-                    </div>
-
-                    <Link
-                        href={`/projects/${project.slug}`}
-                        className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-accent hover:underline"
-                    >
-                        <span>Read Case Study</span>
-                        <ArrowUpRight size={14} />
-                    </Link>
-                </div>
+                <Link
+                    href={`/projects/${project.slug}`}
+                    className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-accent hover:underline py-1"
+                >
+                    <span>Read Case Study</span>
+                    <ArrowUpRight size={14} />
+                </Link>
             </div>
-        </motion.article>
+        </article>
     );
 }
 

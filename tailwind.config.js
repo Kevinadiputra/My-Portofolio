@@ -8,23 +8,22 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                primary: '#090a0f',
-                secondary: '#0f1118',
-                accent: '#68d4cc',
-                'accent-hover': '#86e8e0',
-                tertiary: '#151822',
-                'tertiary-hover': '#1c202d',
+                primary: '#0B0D12',
+                secondary: '#11151E',
+                tertiary: '#171C28',
+                'tertiary-hover': '#1E2434',
+                ink: '#F3F1EC',
+                'ink-muted': '#B4B0A8',
+                'ink-subtle': '#8A8780',
+                accent: '#5CC9C1',
+                'accent-hover': '#7CE0D9',
             },
             fontFamily: {
-                display: ['var(--font-display)', 'sans-serif'],
-                body: ['var(--font-body)', 'sans-serif'],
-                mono: ['var(--font-mono)', 'monospace'],
+                display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+                body: ['var(--font-body)', 'system-ui', 'sans-serif'],
+                mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
             },
-            animation: {
-                'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                'bounce': 'bounce 1s infinite',
-            }
         },
     },
     plugins: [],
-}
+};

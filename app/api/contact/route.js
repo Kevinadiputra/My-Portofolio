@@ -8,10 +8,10 @@ const submissionLog = new Map();
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LIMITS = {
-    name: { min: 2, max: 120, label: "Nama" },
+    name: { min: 2, max: 120, label: "Name" },
     email: { min: 5, max: 254, label: "Email" },
-    subject: { min: 1, max: 160, label: "Subjek" },
-    message: { min: 10, max: 5000, label: "Pesan" },
+    subject: { min: 1, max: 160, label: "Subject" },
+    message: { min: 10, max: 5000, label: "Message" },
 };
 
 function noStoreJson(body, status = 200) {
@@ -63,14 +63,14 @@ function validateMessage(payload) {
     for (const [field, limit] of Object.entries(LIMITS)) {
         const value = payload[field];
         if (value.length < limit.min) {
-            errors[field] = `${limit.label} minimal ${limit.min} karakter.`;
+            errors[field] = `${limit.label} must be at least ${limit.min} characters.`;
         } else if (value.length > limit.max) {
-            errors[field] = `${limit.label} maksimal ${limit.max} karakter.`;
+            errors[field] = `${limit.label} must be at most ${limit.max} characters.`;
         }
     }
 
     if (!errors.email && !EMAIL_PATTERN.test(payload.email)) {
-        errors.email = "Format email tidak valid.";
+        errors.email = "Please enter a valid email address.";
     }
 
     return errors;
@@ -81,11 +81,11 @@ export async function POST(request) {
     try {
         body = await request.json();
     } catch {
-        return noStoreJson({ error: "Permintaan tidak valid." }, 400);
+        return noStoreJson({ error: "Invalid request payload." }, 400);
     }
 
     if (!body || typeof body !== "object") {
-        return noStoreJson({ error: "Permintaan tidak valid." }, 400);
+        return noStoreJson({ error: "Invalid request payload." }, 400);
     }
 
     // Honeypot: real visitors never fill this hidden field.
@@ -111,7 +111,7 @@ export async function POST(request) {
     const clientKey = getClientKey(request);
     if (isRateLimited(clientKey)) {
         return noStoreJson(
-            { error: "Terlalu banyak pesan terkirim. Silakan coba lagi beberapa menit lagi." },
+            { error: "Too many messages sent recently. Please try again in a few minutes." },
             429
         );
     }
@@ -119,7 +119,7 @@ export async function POST(request) {
     const supabase = createPublicSupabaseClient();
     if (!supabase) {
         return noStoreJson(
-            { error: "Formulir kontak belum dikonfigurasi. Silakan hubungi lewat email secara langsung." },
+            { error: "Contact form is currently unavailable. Please email directly." },
             503
         );
     }
@@ -139,12 +139,12 @@ export async function POST(request) {
     if (error) {
         if (error.code === "42501" || error.code === "23514") {
             return noStoreJson(
-                { error: "Pesan tidak lolos validasi server. Periksa kembali isi formulir." },
+                { error: "Message failed server validation. Please check the form fields." },
                 400
             );
         }
         return noStoreJson(
-            { error: "Gagal mengirim pesan. Silakan coba lagi atau hubungi lewat email." },
+            { error: "Unable to send message right now. Please try again or reach out via email." },
             500
         );
     }
@@ -153,5 +153,5 @@ export async function POST(request) {
 }
 
 export async function GET() {
-    return noStoreJson({ error: "Metode tidak diizinkan." }, 405);
+    return noStoreJson({ error: "Method not allowed." }, 405);
 }

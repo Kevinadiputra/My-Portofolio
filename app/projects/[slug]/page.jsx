@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getPublicPortfolioData } from "@/lib/portfolio-data";
 import ProjectCaseStudy from "@/components/projects/ProjectCaseStudy";
 
-const SITE_URL = "https://kevin-adiputra-portfolio.vercel.app";
+const SITE_URL = "https://kevin-adiputra-mahesa.vercel.app";
 
 function resolveProject(projects, slug) {
     const list = Array.isArray(projects) ? projects : [];
