@@ -11,9 +11,8 @@ const Footer = () => {
         { name: "Home", href: "#home" },
         { name: "About", href: "#about" },
         { name: "Projects", href: "#projects" },
-        { name: "Capabilities", href: "#skills" },
         { name: "Achievements", href: "#achievements" },
-        { name: "Credentials", href: "#certificates" },
+        { name: "Certificates", href: "#certificates" },
         { name: "Experience", href: "#experience" },
         { name: "Contact", href: "#contact" },
     ];
@@ -31,61 +30,64 @@ const Footer = () => {
     const linkedinUrl =
         siteSettings?.social_links?.linkedin ||
         profile?.linkedin ||
-        "https://www.linkedin.com/in/kevin-adiputra-mahesa";
+        "https://www.linkedin.com/in/kevin-adiputra-mahesa-8339911b3/";
 
     return (
-        <footer className="border-t border-ink/10 bg-primary">
+        <footer className="border-t border-white/[0.08] bg-secondary/90">
             <div className="section-shell">
                 <div className="grid gap-10 py-12 md:grid-cols-[1.2fr_0.8fr_1fr]">
                     <div className="space-y-4">
-                        <div className="font-display text-lg font-semibold text-ink">
-                            {profile?.name || "Kevin Adiputra Mahesa"}
+                        <div className="font-display text-xl font-bold text-white">
+                            <span className="text-accent">
+                                {profile?.name?.split(" ")[0] || "Kevin"}
+                            </span>{" "}
+                            {profile?.name?.split(" ").slice(1).join(" ") || "Adiputra Mahesa"}
                         </div>
-                        <p className="max-w-md text-sm leading-relaxed text-ink-muted">
+                        <p className="max-w-md text-sm leading-relaxed text-white/65">
                             {siteSettings?.footer_text ||
                                 profile?.bio ||
-                                "Computer Systems undergraduate at Universitas Sriwijaya building predictive machine learning models, spatial analytics dashboards, and reproducible MLOps workflows."}
+                                "Computer Systems undergraduate focused on building verifiable machine learning models, spatial analytics dashboards, and reliable MLOps pipelines."}
                         </p>
-                        <div className="flex items-center gap-4 text-xs text-ink-muted pt-1">
+                        <div className="flex gap-2.5">
                             <a
                                 href={githubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 hover:text-accent transition-colors py-1"
+                                className="w-9 h-9 rounded-lg border border-white/10 bg-primary/70 hover:border-accent hover:text-accent text-white/75 flex items-center justify-center transition-colors shadow-sm"
+                                aria-label="GitHub"
                             >
-                                <Github size={14} />
-                                <span>GitHub</span>
+                                <Github size={15} />
                             </a>
                             <a
                                 href={linkedinUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 hover:text-accent transition-colors py-1"
+                                className="w-9 h-9 rounded-lg border border-white/10 bg-primary/70 hover:border-accent hover:text-accent text-white/75 flex items-center justify-center transition-colors shadow-sm"
+                                aria-label="LinkedIn"
                             >
-                                <Linkedin size={14} />
-                                <span>LinkedIn</span>
+                                <Linkedin size={15} />
                             </a>
                             <a
                                 href={`mailto:${email}`}
-                                className="inline-flex items-center gap-1.5 hover:text-accent transition-colors py-1"
+                                className="w-9 h-9 rounded-lg border border-white/10 bg-primary/70 hover:border-accent hover:text-accent text-white/75 flex items-center justify-center transition-colors shadow-sm"
+                                aria-label="Email"
                             >
-                                <Mail size={14} />
-                                <span>Email</span>
+                                <Mail size={15} />
                             </a>
                         </div>
                     </div>
 
                     <div className="space-y-3">
-                        <h3 className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
-                            Navigation
+                        <h3 className="font-mono text-xs uppercase tracking-wider text-white/50">
+                            Sections
                         </h3>
-                        <div className="grid grid-cols-2 gap-y-2 gap-x-4">
+                        <div className="grid grid-cols-2 gap-2">
                             {quickLinks.map((link) => (
                                 <button
                                     type="button"
                                     key={link.name}
                                     onClick={() => scrollToSection(link.href)}
-                                    className="text-left text-xs sm:text-sm text-ink-muted transition-colors hover:text-accent py-0.5"
+                                    className="text-left text-xs font-mono text-white/65 transition-colors hover:text-accent"
                                 >
                                     {link.name}
                                 </button>
@@ -94,13 +96,13 @@ const Footer = () => {
                     </div>
 
                     <div className="space-y-3">
-                        <h3 className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
-                            Contact
+                        <h3 className="font-mono text-xs uppercase tracking-wider text-white/50">
+                            Direct Contact
                         </h3>
-                        <div className="grid gap-2.5 text-xs sm:text-sm text-ink-muted">
+                        <div className="grid gap-2.5 text-xs font-mono text-white/70">
                             <a
                                 href={`mailto:${email}`}
-                                className="flex items-center gap-2.5 hover:text-accent transition-colors min-w-0"
+                                className="flex items-center gap-2.5 hover:text-accent transition-colors"
                             >
                                 <Mail size={14} className="text-accent shrink-0" />
                                 <span className="truncate">{email}</span>
@@ -120,14 +122,14 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-ink/10 py-6">
-                    <p className="text-xs text-ink-subtle">
-                        © {currentYear} {siteSettings?.site_name || profile?.name || "Kevin Adiputra Mahesa"}.
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] py-6 md:flex-row">
+                    <p className="text-xs font-mono text-white/45">
+                        © {currentYear} {siteSettings?.site_name || profile?.name || "Kevin Adiputra"}. All rights reserved.
                     </p>
                     <button
                         type="button"
                         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                        className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-accent py-1"
+                        className="inline-flex items-center gap-2 text-xs font-mono text-white/55 transition-colors hover:text-accent"
                     >
                         <span>Back to top</span>
                         <ArrowUp size={13} />

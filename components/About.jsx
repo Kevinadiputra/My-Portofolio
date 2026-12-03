@@ -1,31 +1,44 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useProfile } from "@/context/ProfileContext";
+
+const fadeUpVariants = {
+    hidden: { opacity: 0, y: 12 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.45,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+};
 
 const WORKFLOW_PILLARS = [
     {
         step: "01",
-        title: "Data Profiling & Hypothesis Framing",
+        title: "Problem Framing & Data Profiling",
         detail:
-            "Auditing class balance, missing patterns, heavy-tailed skewness (IQR, log1p), and feature collinearity before selecting an architecture.",
+            "Auditing raw distributions, handling missing values or extreme skewness (IQR, log1p), and eliminating multicollinearity before model selection.",
     },
     {
         step: "02",
-        title: "Model Benchmarking & Cross-Validation",
+        title: "Predictive & Spatial Modeling",
         detail:
-            "Comparing baselines against ensemble regressors and classifiers (LightGBM, XGBoost, Random Forest) or CNN/NLP pipelines under K-Fold CV.",
+            "Training and benchmarking supervised learning, ensemble (XGBoost, Random Forest), CNN, and lexicon NLP models with K-Fold cross-validation.",
     },
     {
         step: "03",
-        title: "Modular ETL & Workflow Orchestration",
+        title: "Pipeline & DAG Orchestration",
         detail:
-            "Separating extraction, transformation, and loading into unit-tested Python modules orchestrated with Apache Airflow DAGs.",
+            "Structuring modular Extract-Transform-Load workflows with Python, Pandas, Pytest coverage, and Apache Airflow DAG scheduling.",
     },
     {
         step: "04",
-        title: "Experiment Tracking, Serving & Telemetry",
+        title: "Deployment, Tracking & Monitoring",
         detail:
-            "Logging runs in MLflow, packaging FastAPI inference services with Docker and CI/CD, and monitoring runtime health via Prometheus and Grafana.",
+            "Logging experiments in MLflow, packaging inference APIs with FastAPI and Docker, and tracking runtime metrics with Prometheus and Grafana.",
     },
 ];
 
@@ -34,69 +47,79 @@ const About = () => {
     const primaryEdu = education?.[0];
 
     return (
-        <section id="about" className="relative bg-secondary py-20 sm:py-24 border-b border-ink/10">
+        <section id="about" className="relative bg-secondary/40 py-24 border-b border-white/[0.08]">
             <div className="section-shell">
-                <div className="grid gap-12 lg:grid-cols-12 lg:gap-14 items-start">
-                    {/* Left Column: Narrative & Academic Context */}
-                    <div className="lg:col-span-5 space-y-6">
-                        <div>
-                            <p className="section-kicker mb-2.5">01 / Methodology</p>
-                            <h2 className="h2">
-                                Treating data science as end-to-end systems engineering.
-                            </h2>
-                        </div>
+                <div className="mb-14 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <p className="font-mono text-xs uppercase tracking-wider text-accent mb-2 font-semibold">
+                            01 / Engineering Approach
+                        </p>
+                        <motion.h2
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, margin: "-80px" }}
+                            variants={fadeUpVariants}
+                            className="h2 text-white"
+                        >
+                            How I Approach Data & ML Systems
+                        </motion.h2>
+                    </div>
+                    <p className="text-sm sm:text-base text-white/65 max-w-xl">
+                        Focusing on the complete lifecycle: from exploratory data validation and feature
+                        engineering to reproducible pipelines and decision-ready interfaces.
+                    </p>
+                </div>
 
-                        <div className="space-y-4 text-[15px] text-ink-muted leading-[1.7] max-w-[54ch]">
-                            <p>
-                                {profile?.bio ||
-                                    "I am a Computer Systems undergraduate at Universitas Sriwijaya focused on Data Science, Machine Learning, and MLOps."}
-                            </p>
-                            <p>
-                                Models only become useful when the surrounding pipeline is reliable. Across
-                                internship work, national data mining competitions, and independent projects,
-                                I focus on data validation, reproducible evaluation splits, automated tests,
-                                and decision-ready interfaces.
-                            </p>
-                        </div>
-
-                        {primaryEdu && (
-                            <div className="pt-5 border-t border-ink/10 space-y-1.5">
-                                <div className="text-sm font-semibold text-ink">
-                                    {primaryEdu.institution}
-                                </div>
-                                <div className="text-sm text-ink-muted">
-                                    {primaryEdu.degree}
-                                    {primaryEdu.gpa ? ` · GPA ${primaryEdu.gpa}/4.00` : ""}
-                                </div>
-                                <div className="font-mono text-xs text-accent">
-                                    {primaryEdu.period}
-                                </div>
+                <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 items-start">
+                    <div className="space-y-6">
+                        <div className="rounded-2xl border border-white/[0.08] bg-primary/60 p-6 sm:p-8 space-y-4 shadow-lg">
+                            <div className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
+                                Background & Focus
                             </div>
-                        )}
+                            <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-snug">
+                                Computer Systems Undergraduate Specializing in Data Science, Machine Learning, and MLOps
+                            </h3>
+                            <p className="text-sm sm:text-base text-white/75 leading-relaxed">
+                                {profile?.bio ||
+                                    "I am a Computer Systems undergraduate at Universitas Sriwijaya focused on Data Science, Machine Learning, and MLOps. My work spans exploratory data analysis, predictive modeling, computer vision, and automated workflow orchestration."}
+                            </p>
+                            <p className="text-sm sm:text-base text-white/70 leading-relaxed">
+                                Rather than treating models as isolated notebooks, I focus on how data is ingested,
+                                validated, tested with unit tests, tracked in MLflow, and served through interactive
+                                dashboards or containerized APIs.
+                            </p>
+
+                            {primaryEdu && (
+                                <div className="pt-4 mt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs">
+                                    <div>
+                                        <span className="text-white font-semibold">{primaryEdu.institution}</span>
+                                        <span className="text-white/50"> · {primaryEdu.degree}</span>
+                                    </div>
+                                    <span className="text-accent">{primaryEdu.period}</span>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
-                    {/* Right Column: Hairline-Divided 4-Stage Workflow */}
-                    <div className="lg:col-span-7 border-t border-ink/10 lg:border-t-0">
-                        <div className="divide-y divide-ink/10">
-                            {WORKFLOW_PILLARS.map((pillar) => (
-                                <div
-                                    key={pillar.step}
-                                    className="py-6 first:pt-6 lg:first:pt-0 last:pb-0 grid grid-cols-[36px_1fr] sm:grid-cols-[52px_1fr] gap-4 items-start"
-                                >
-                                    <span className="font-mono text-xs sm:text-sm font-medium text-accent pt-0.5">
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                        {WORKFLOW_PILLARS.map((pillar) => (
+                            <div
+                                key={pillar.step}
+                                className="rounded-xl border border-white/[0.08] bg-primary/40 p-5 flex flex-col justify-between hover:border-accent/35 transition-colors duration-200 shadow-sm"
+                            >
+                                <div>
+                                    <span className="font-mono text-xs text-accent font-semibold">
                                         {pillar.step}
                                     </span>
-                                    <div>
-                                        <h3 className="font-display text-base sm:text-lg font-semibold text-ink">
-                                            {pillar.title}
-                                        </h3>
-                                        <p className="text-sm text-ink-muted leading-[1.65] mt-1.5 max-w-[58ch]">
-                                            {pillar.detail}
-                                        </p>
-                                    </div>
+                                    <h4 className="font-display text-base font-bold text-white mt-2">
+                                        {pillar.title}
+                                    </h4>
+                                    <p className="text-xs sm:text-sm text-white/65 leading-relaxed mt-2">
+                                        {pillar.detail}
+                                    </p>
                                 </div>
-                            ))}
-                        </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>

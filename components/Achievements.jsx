@@ -1,18 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Award, ExternalLink, X, Eye, Calendar, Building2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import {
+    Trophy,
+    Award,
+    ExternalLink,
+    Medal,
+    Sparkles,
+    Calendar,
+    Building2,
+    X,
+    Eye,
+} from "lucide-react";
 import { useProfile } from "@/context/ProfileContext";
-import PortfolioImage from "@/components/PortfolioImage";
 
-function parseBulletPoints(text) {
-    if (!text) return [];
-    const lines = String(text)
-        .split(/\r?\n/)
-        .map((line) => line.replace(/^[•\-\*]\s*/, "").trim())
-        .filter(Boolean);
-    return lines;
-}
+const fadeUpVariants = {
+    hidden: { opacity: 0, y: 12 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.45,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+};
+
+const LEVEL_STYLES = {
+    International: "border-white/20 text-white/90 bg-white/[0.06]",
+    National: "border-accent/40 text-accent bg-accent/10",
+    Regional: "border-white/10 text-white/70 bg-white/[0.04]",
+    University: "border-white/10 text-white/70 bg-white/[0.03]",
+};
 
 export default function Achievements() {
     const { achievements } = useProfile();
@@ -36,47 +56,53 @@ export default function Achievements() {
         return publishedAchievements.filter((a) => a.category === selectedCategory);
     }, [publishedAchievements, selectedCategory]);
 
-    useEffect(() => {
-        if (!previewDoc) return;
-        const onKeyDown = (e) => {
-            if (e.key === "Escape") setPreviewDoc(null);
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [previewDoc]);
-
+    // Do not render empty section if no achievements exist
     if (!publishedAchievements || publishedAchievements.length === 0) {
         return null;
     }
 
-    const isSingle = filtered.length === 1;
-
     return (
         <section
             id="achievements"
-            className="relative bg-primary py-20 sm:py-24 text-ink border-b border-ink/10"
+            className="relative bg-secondary/40 py-24 text-white border-b border-white/[0.08]"
         >
-            <div className="section-shell">
+            <div className="section-shell relative z-10">
                 {/* Section Header */}
-                <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
-                        <p className="section-kicker mb-2.5">04 / Honors & Recognition</p>
-                        <h2 className="h2">Competitive & Academic Distinctions</h2>
+                        <span className="font-mono text-xs uppercase tracking-wider text-accent mb-2 block font-semibold">
+                            03 / Honors & Recognitions
+                        </span>
+                        <motion.h2
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, margin: "-80px" }}
+                            variants={fadeUpVariants}
+                            className="h2 text-white"
+                        >
+                            Achievements & Awards
+                        </motion.h2>
                     </div>
-                    <p className="section-copy">
-                        Peer-reviewed outcomes from national data mining competitions and applied technical challenges.
+                    <p className="text-white/65 font-body text-sm sm:text-base leading-relaxed max-w-xl">
+                        Competitive hackathons, technology innovation challenges, and academic excellence
+                        validating practical machine learning and engineering problem-solving.
                     </p>
                 </div>
 
-                {/* Category Filters (only when multiple categories exist) */}
+                {/* Category Filters */}
                 {categories.length > 2 && (
                     <div
                         role="tablist"
                         aria-label="Filter achievements by category"
-                        className="mb-8 flex flex-wrap gap-x-5 gap-y-2 border-b border-ink/10 pb-3"
+                        className="mb-10 flex flex-wrap gap-2 border-b border-white/[0.08] pb-4"
                     >
                         {categories.map((cat) => {
                             const isActive = selectedCategory === cat;
+                            const count =
+                                cat === "all"
+                                    ? publishedAchievements.length
+                                    : publishedAchievements.filter((a) => a.category === cat).length;
+
                             return (
                                 <button
                                     key={cat}
@@ -84,279 +110,181 @@ export default function Achievements() {
                                     role="tab"
                                     aria-selected={isActive}
                                     onClick={() => setSelectedCategory(cat)}
-                                    className={`py-1.5 text-sm font-medium border-b-2 transition-colors min-h-[40px] ${
+                                    className={`px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider rounded-lg border transition-all duration-150 ${
                                         isActive
-                                            ? "border-accent text-ink"
-                                            : "border-transparent text-ink-muted hover:text-ink"
+                                            ? "border-accent/40 bg-accent/15 text-accent font-semibold shadow-sm"
+                                            : "border-white/10 bg-primary/70 text-white/65 hover:border-white/20 hover:text-white"
                                     }`}
                                 >
-                                    {cat === "all" ? "All Honors" : cat}
+                                    <span>{cat === "all" ? "All Achievements" : cat}</span>
+                                    <span
+                                        className={`ml-1.5 text-[10px] ${
+                                            isActive ? "text-accent/90" : "text-white/40"
+                                        }`}
+                                    >
+                                        ({count})
+                                    </span>
                                 </button>
                             );
                         })}
                     </div>
                 )}
 
-                {/* Single Featured Achievement Spread vs. Multi-Item List */}
-                <div className={isSingle ? "space-y-8" : "grid gap-8 md:grid-cols-2"}>
+                {/* Grid of Achievements */}
+                <div className="grid gap-6 md:grid-cols-2">
                     {filtered.map((item, index) => {
-                        const certImage = item.certificateImageUrl || item.certificate_image_url;
-                        const evidenceImage = item.evidenceImageUrl || item.evidence_image_url;
-                        const credentialUrl = item.credentialUrl || item.credential_url;
-                        const projectUrl = item.projectUrl || item.project_url;
-                        const eventName = item.eventName || item.event_name;
-                        const bulletPoints = parseBulletPoints(
-                            item.shortDescription || item.short_description
-                        );
-                        const displayMedia = evidenceImage || certImage;
+                        const levelClass =
+                            LEVEL_STYLES[item.level] || "border-white/10 text-white/70 bg-white/[0.04]";
 
-                        if (isSingle) {
-                            return (
-                                <article
-                                    key={item.id || index}
-                                    className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start border-t border-b border-ink/10 py-8 sm:py-10"
-                                >
-                                    <div className={displayMedia ? "lg:col-span-7 space-y-5" : "lg:col-span-12 space-y-5"}>
-                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs">
-                                            <span className="inline-flex items-center gap-1.5 text-accent font-medium">
-                                                <Award size={14} />
-                                                <span>{item.award || "Award"}</span>
+                        return (
+                            <motion.article
+                                key={item.id || index}
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true, margin: "-60px" }}
+                                variants={fadeUpVariants}
+                                className={`relative flex flex-col justify-between rounded-xl border p-6 transition-all duration-200 shadow-md ${
+                                    item.isFeatured || item.featured
+                                        ? "border-accent/35 bg-primary/75 shadow-lg"
+                                        : "border-white/[0.08] bg-primary/50 hover:border-white/20"
+                                }`}
+                            >
+                                <div>
+                                    {/* Top Bar: Level Badge, Award, Year */}
+                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span
+                                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-mono font-medium border ${levelClass}`}
+                                            >
+                                                <Medal size={11} />
+                                                <span>{item.level || "Award"}</span>
                                             </span>
-                                            <span className="text-ink-subtle">·</span>
-                                            <span className="text-ink-muted">{item.level || "National"}</span>
-                                            <span className="text-ink-subtle">·</span>
-                                            <span className="inline-flex items-center gap-1 text-ink-subtle">
-                                                <Calendar size={12} />
-                                                <span>{item.year || "2026"}</span>
-                                            </span>
-                                        </div>
 
-                                        <div>
-                                            <h3 className="font-display text-xl sm:text-2xl font-semibold text-ink leading-snug">
-                                                {item.title}
-                                            </h3>
-                                            {(eventName || item.organizer) && (
-                                                <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-ink-muted">
-                                                    {eventName && (
-                                                        <span className="font-medium text-ink">{eventName}</span>
-                                                    )}
-                                                    {item.organizer && (
-                                                        <span className="inline-flex items-center gap-1.5 text-ink-subtle">
-                                                            <Building2 size={13} />
-                                                            <span>{item.organizer}</span>
-                                                        </span>
-                                                    )}
-                                                </div>
+                                            {item.award && (
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-mono text-amber-300 border border-amber-400/30 bg-amber-400/10">
+                                                    <Trophy size={11} />
+                                                    <span>{item.award}</span>
+                                                </span>
+                                            )}
+
+                                            {(item.isFeatured || item.featured) && (
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-accent uppercase tracking-wider font-semibold">
+                                                    <Sparkles size={10} />
+                                                    <span>Featured</span>
+                                                </span>
                                             )}
                                         </div>
 
-                                        {bulletPoints.length > 1 ? (
-                                            <ul className="space-y-2.5 text-sm sm:text-[15px] text-ink-muted leading-relaxed">
-                                                {bulletPoints.map((point, pIdx) => (
-                                                    <li key={pIdx} className="flex items-start gap-2.5">
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-2"
-                                                        />
-                                                        <span>{point}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        ) : (
-                                            <p className="text-sm sm:text-[15px] text-ink-muted leading-relaxed">
-                                                {bulletPoints[0] || item.detailedDescription}
-                                            </p>
-                                        )}
-
-                                        {/* Actions */}
-                                        <div className="pt-2 flex flex-wrap items-center gap-3">
-                                            {certImage && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setPreviewDoc({
-                                                            title: item.title,
-                                                            image: certImage,
-                                                        })
-                                                    }
-                                                    className="btn btn-sm btn-tertiary"
-                                                >
-                                                    <Eye size={14} />
-                                                    <span>View Certificate</span>
-                                                </button>
-                                            )}
-                                            {credentialUrl && (
-                                                <a
-                                                    href={credentialUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-accent hover:underline py-1.5"
-                                                >
-                                                    <span>Verify Credential</span>
-                                                    <ExternalLink size={13} />
-                                                </a>
-                                            )}
-                                            {projectUrl && (
-                                                <a
-                                                    href={projectUrl}
-                                                    className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-ink-muted hover:text-accent transition-colors py-1.5"
-                                                >
-                                                    <span>Related Case Study &rarr;</span>
-                                                </a>
-                                            )}
-                                        </div>
+                                        <span className="text-xs font-mono text-white/40 flex items-center gap-1">
+                                            <Calendar size={12} />
+                                            <span>{item.year || "2024"}</span>
+                                        </span>
                                     </div>
 
-                                    {displayMedia && (
-                                        <div className="lg:col-span-5">
+                                    {/* Title */}
+                                    <h3 className="font-display text-lg font-bold text-white tracking-tight leading-snug">
+                                        {item.title}
+                                    </h3>
+
+                                    {/* Event / Organizer */}
+                                    {(item.eventName || item.event_name || item.organizer) && (
+                                        <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs font-mono text-accent/90">
+                                            <span>{item.eventName || item.event_name}</span>
+                                            {item.organizer && (
+                                                <>
+                                                    <span className="text-white/30">·</span>
+                                                    <span className="text-white/60 flex items-center gap-1">
+                                                        <Building2 size={11} />
+                                                        {item.organizer}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Description */}
+                                    <p className="mt-3 text-sm text-white/70 leading-relaxed font-body">
+                                        {item.shortDescription || item.short_description}
+                                    </p>
+                                </div>
+
+                                {/* Bottom Links & Verification Actions */}
+                                <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                                    <div className="flex items-center gap-3">
+                                        {(item.certificateImageUrl || item.certificate_image_url) && (
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     setPreviewDoc({
                                                         title: item.title,
-                                                        image: displayMedia,
+                                                        image:
+                                                            item.certificateImageUrl ||
+                                                            item.certificate_image_url,
                                                     })
                                                 }
-                                                className="group relative block aspect-[4/3] w-full overflow-hidden rounded-md bg-secondary border border-ink/12 hover:border-accent/50 transition-colors text-left"
-                                                aria-label={`Inspect documentation image for ${item.title}`}
+                                                className="inline-flex items-center gap-1.5 text-white/75 hover:text-accent transition-colors"
                                             >
-                                                <PortfolioImage
-                                                    src={displayMedia}
-                                                    alt={`${item.title} documentation`}
-                                                    fill
-                                                    sizes="(max-width: 1024px) 100vw, 40vw"
-                                                    className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-                                                />
+                                                <Eye size={13} />
+                                                <span>View Certificate</span>
                                             </button>
-                                            <div className="mt-2 flex items-center justify-between text-xs text-ink-subtle font-mono">
-                                                <span>{evidenceImage ? "Competition documentation" : "Certificate record"}</span>
-                                                <span>Click to enlarge</span>
-                                            </div>
-                                        </div>
-                                    )}
-                                </article>
-                            );
-                        }
+                                        )}
 
-                        return (
-                            <article
-                                key={item.id || index}
-                                className="flex flex-col justify-between rounded-md border border-ink/12 bg-secondary/70 p-6"
-                            >
-                                <div className="space-y-3">
-                                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                                        <span className="text-accent font-medium">
-                                            {item.award || "Award"} · {item.level || "National"}
-                                        </span>
-                                        <span className="text-ink-subtle">{item.year || "2026"}</span>
-                                    </div>
-
-                                    <h3 className="font-display text-lg font-semibold text-ink leading-snug">
-                                        {item.title}
-                                    </h3>
-
-                                    {eventName && (
-                                        <p className="text-xs text-ink-muted font-medium">
-                                            {eventName}
-                                            {item.organizer ? ` — ${item.organizer}` : ""}
-                                        </p>
-                                    )}
-
-                                    {bulletPoints.length > 1 ? (
-                                        <ul className="space-y-1.5 text-sm text-ink-muted leading-relaxed pt-1">
-                                            {bulletPoints.map((point, pIdx) => (
-                                                <li key={pIdx} className="flex items-start gap-2">
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-2"
-                                                    />
-                                                    <span>{point}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <p className="text-sm text-ink-muted leading-relaxed">
-                                            {bulletPoints[0]}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {(certImage || credentialUrl || projectUrl) && (
-                                    <div className="mt-5 pt-4 border-t border-ink/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-                                        <div className="flex items-center gap-4">
-                                            {certImage && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setPreviewDoc({
-                                                            title: item.title,
-                                                            image: certImage,
-                                                        })
-                                                    }
-                                                    className="inline-flex items-center gap-1.5 text-ink hover:text-accent transition-colors py-1 font-medium"
-                                                >
-                                                    <Eye size={13} />
-                                                    <span>Certificate</span>
-                                                </button>
-                                            )}
-                                            {credentialUrl && (
-                                                <a
-                                                    href={credentialUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 text-accent hover:underline py-1 font-medium"
-                                                >
-                                                    <span>Verify</span>
-                                                    <ExternalLink size={12} />
-                                                </a>
-                                            )}
-                                        </div>
-                                        {projectUrl && (
+                                        {(item.credentialUrl || item.credential_url) && (
                                             <a
-                                                href={projectUrl}
-                                                className="text-ink-muted hover:text-accent transition-colors py-1"
+                                                href={item.credentialUrl || item.credential_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1.5 text-accent hover:underline"
                                             >
-                                                Case Study &rarr;
+                                                <span>Verify Credential</span>
+                                                <ExternalLink size={12} />
                                             </a>
                                         )}
                                     </div>
-                                )}
-                            </article>
+
+                                    {(item.projectUrl || item.project_url) && (
+                                        <a
+                                            href={item.projectUrl || item.project_url}
+                                            className="text-white/60 hover:text-white transition-colors inline-flex items-center gap-1"
+                                        >
+                                            <span>Related Case Study</span>
+                                            <span>&rarr;</span>
+                                        </a>
+                                    )}
+                                </div>
+                            </motion.article>
                         );
                     })}
                 </div>
             </div>
 
-            {/* Certificate / Documentation Modal */}
+            {/* Certificate Document Modal */}
             {previewDoc && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
                     onClick={() => setPreviewDoc(null)}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={previewDoc.title}
                 >
                     <div
-                        className="relative max-w-3xl w-full rounded-md bg-secondary border border-ink/15 p-4 sm:p-6"
+                        className="relative max-w-3xl w-full rounded-2xl bg-secondary/95 backdrop-blur-md border border-white/[0.12] p-6 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between border-b border-ink/10 pb-3 mb-4 gap-4">
-                            <span className="font-mono text-xs text-accent uppercase tracking-wider">
-                                Documentation Preview
+                        <div className="flex items-center justify-between border-b border-white/[0.08] pb-3 mb-4">
+                            <span className="font-mono text-xs text-accent uppercase font-semibold">
+                                Certificate Documentation
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setPreviewDoc(null)}
-                                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] text-ink-muted hover:text-ink rounded-md border border-ink/10 transition-colors"
-                                aria-label="Close preview"
+                                className="text-white/60 hover:text-white p-1 rounded-lg transition-colors"
+                                aria-label="Close"
                             >
                                 <X size={18} />
                             </button>
                         </div>
-                        <h4 className="font-display font-semibold text-ink text-base mb-3">
+                        <h4 className="font-display font-bold text-white text-base mb-3">
                             {previewDoc.title}
                         </h4>
-                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-primary border border-ink/10 flex items-center justify-center">
+                        <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-primary border border-white/[0.08] flex items-center justify-center">
                             {previewDoc.image?.endsWith(".pdf") ? (
                                 <iframe
                                     src={previewDoc.image}
@@ -364,12 +292,10 @@ export default function Achievements() {
                                     className="w-full h-full border-0"
                                 />
                             ) : (
-                                <PortfolioImage
+                                <img
                                     src={previewDoc.image}
                                     alt={previewDoc.title}
-                                    fill
-                                    sizes="(max-width: 768px) 100vw, 768px"
-                                    className="object-contain"
+                                    className="w-full h-full object-contain"
                                 />
                             )}
                         </div>

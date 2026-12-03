@@ -1,7 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { useProfile } from "@/context/ProfileContext";
+
+const fadeUpVariants = {
+    hidden: { opacity: 0, y: 12 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.45,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+};
 
 const CATEGORY_ORDER = [
     "Programming",
@@ -13,12 +26,12 @@ const CATEGORY_ORDER = [
 ];
 
 const CATEGORY_DESCRIPTIONS = {
-    Programming: "Core languages for data wrangling, numerical computing, and automation.",
-    "Data Science": "Exploratory profiling, feature engineering, statistical testing, and spatial data.",
-    "Machine Learning": "Supervised tabular ensembles, convolutional neural networks, and NLP pipelines.",
-    MLOps: "Workflow DAG orchestration, experiment tracking, containerization, CI/CD, and observability.",
-    "Data Analytics": "Interactive decision dashboards, geospatial layers, and analytical plotting.",
-    "Tools & Infrastructure": "Modular ETL testing, version control, relational stores, and cloud fundamentals.",
+    Programming: "Core languages used for data manipulation, algorithmic modeling, and automation.",
+    "Data Science": "Statistical profiling, exploratory analysis, feature engineering, and spatial datasets.",
+    "Machine Learning": "Supervised learning, ensemble methods, deep learning (CNN), and NLP pipelines.",
+    MLOps: "Workflow orchestration, experiment tracking, containerization, CI/CD, and runtime monitoring.",
+    "Data Analytics": "Interactive web dashboards, geospatial mapping, and visual reporting.",
+    "Tools & Infrastructure": "Testing frameworks, ETL engineering, version control, and cloud fundamentals.",
 };
 
 const Skills = () => {
@@ -46,7 +59,7 @@ const Skills = () => {
             category,
             description:
                 CATEGORY_DESCRIPTIONS[category] ||
-                "Applied technologies used across data science and engineering projects.",
+                "Applied technical tools and frameworks used in portfolio projects.",
             items: groups[category].sort(
                 (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
             ),
@@ -58,98 +71,105 @@ const Skills = () => {
         return groupedSkills.filter((group) => group.category === activeCategory);
     }, [groupedSkills, activeCategory]);
 
-    if (!skills || skills.length === 0) return null;
-
     return (
-        <section id="skills" className="relative bg-secondary py-20 sm:py-24 border-b border-ink/10">
+        <section id="skills" className="relative bg-secondary py-24 border-b border-white/10">
             <div className="section-shell">
-                <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
-                        <p className="section-kicker mb-2.5">03 / Capabilities & Stack</p>
-                        <h2 className="h2">Technical Stack by Engineering Domain</h2>
+                        <p className="font-mono text-xs uppercase tracking-wider text-accent mb-2 font-semibold">
+                            03 / Technical Capabilities
+                        </p>
+                        <motion.h2
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, margin: "-80px" }}
+                            variants={fadeUpVariants}
+                            className="h2 text-white"
+                        >
+                            Skills & Engineering Stack
+                        </motion.h2>
                     </div>
-                    <p className="section-copy">
-                        Tools and frameworks applied across documented models, ETL workflows, and infrastructure setups — organized by domain rather than arbitrary percentages.
+                    <p className="text-sm sm:text-base text-white/65 max-w-xl">
+                        Grouped by functional domain and backed by documented projects and certifications without arbitrary percentage bars.
                     </p>
                 </div>
 
-                {/* Hairline Filter Bar */}
-                <div
-                    role="tablist"
-                    aria-label="Filter skills by engineering domain"
-                    className="mb-8 flex flex-wrap gap-x-5 gap-y-2 border-b border-ink/10 pb-3"
-                >
+                {/* Category Filter */}
+                <div className="mb-10 flex flex-wrap gap-2">
                     <button
                         type="button"
-                        role="tab"
-                        aria-selected={activeCategory === "all"}
                         onClick={() => setActiveCategory("all")}
-                        className={`py-1.5 text-sm font-medium border-b-2 transition-colors min-h-[40px] ${
+                        className={`px-3.5 py-2 text-xs font-mono uppercase tracking-wider border transition-colors duration-200 ${
                             activeCategory === "all"
-                                ? "border-accent text-ink"
-                                : "border-transparent text-ink-muted hover:text-ink"
+                                ? "border-accent bg-accent text-primary font-semibold"
+                                : "border-white/10 bg-primary/60 text-white/65 hover:border-accent/40 hover:text-white"
                         }`}
                     >
-                        All Domains ({skills.length})
+                        All Categories ({skills?.length || 0})
                     </button>
-                    {groupedSkills.map((group) => {
-                        const isActive = activeCategory === group.category;
-                        return (
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                key={group.category}
-                                onClick={() => setActiveCategory(group.category)}
-                                className={`py-1.5 text-sm font-medium border-b-2 transition-colors min-h-[40px] ${
-                                    isActive
-                                        ? "border-accent text-ink"
-                                        : "border-transparent text-ink-muted hover:text-ink"
-                                }`}
-                            >
-                                {group.category}
-                            </button>
-                        );
-                    })}
+                    {groupedSkills.map((group) => (
+                        <button
+                            type="button"
+                            key={group.category}
+                            onClick={() => setActiveCategory(group.category)}
+                            className={`px-3.5 py-2 text-xs font-mono uppercase tracking-wider border transition-colors duration-200 ${
+                                activeCategory === group.category
+                                    ? "border-accent bg-accent text-primary font-semibold"
+                                    : "border-white/10 bg-primary/60 text-white/65 hover:border-accent/40 hover:text-white"
+                            }`}
+                        >
+                            {group.category} ({group.items.length})
+                        </button>
+                    ))}
                 </div>
 
-                {/* Specification Ledger Rows */}
-                <div className="divide-y divide-ink/10 border-b border-ink/10">
+                {/* Grouped Skill Cards */}
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {visibleGroups.map((group, idx) => (
-                        <div
+                        <motion.article
                             key={group.category}
-                            className="py-6 sm:py-7 grid gap-5 lg:grid-cols-[280px_1fr] lg:gap-10 items-start"
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, margin: "-60px" }}
+                            variants={fadeUpVariants}
+                            className="border border-white/10 bg-primary/60 p-6 flex flex-col justify-between hover:border-accent/35 transition-colors duration-200"
                         >
                             <div>
-                                <div className="flex items-center gap-2.5">
-                                    <span className="font-mono text-xs text-accent">
+                                <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                                    <span className="font-mono text-xs text-accent font-semibold">
                                         {String(idx + 1).padStart(2, "0")}
                                     </span>
-                                    <h3 className="font-display text-lg font-semibold text-ink">
-                                        {group.category}
-                                    </h3>
+                                    <span className="font-mono text-[11px] text-white/45">
+                                        {group.items.length} technologies
+                                    </span>
                                 </div>
-                                <p className="text-xs sm:text-sm text-ink-muted leading-relaxed mt-1.5">
+
+                                <h3 className="font-display text-lg font-bold text-white">
+                                    {group.category}
+                                </h3>
+                                <p className="text-xs text-white/60 leading-relaxed mt-1.5 mb-5">
                                     {group.description}
                                 </p>
-                            </div>
 
-                            <ul className="flex flex-wrap gap-2">
-                                {group.items.map((skill) => (
-                                    <li
-                                        key={skill.id || skill.name}
-                                        className="inline-flex items-center gap-2 rounded-sm border border-ink/12 bg-primary px-3 py-1.5 text-xs sm:text-sm text-ink"
-                                    >
-                                        <span>{skill.name}</span>
-                                        {skill.proficiency && (
-                                            <span className="font-mono text-[10px] text-ink-subtle hidden sm:inline">
-                                                · {skill.proficiency}
+                                <ul className="space-y-2">
+                                    {group.items.map((skill) => (
+                                        <li
+                                            key={skill.id || skill.name}
+                                            className="flex items-center justify-between gap-2 border border-white/8 bg-secondary/70 px-3 py-2"
+                                        >
+                                            <span className="text-xs sm:text-sm font-medium text-white/90">
+                                                {skill.name}
                                             </span>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                                            {skill.proficiency && (
+                                                <span className="font-mono text-[10px] text-accent/85 bg-accent/10 border border-accent/20 px-2 py-0.5 shrink-0">
+                                                    {skill.proficiency}
+                                                </span>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </motion.article>
                     ))}
                 </div>
             </div>

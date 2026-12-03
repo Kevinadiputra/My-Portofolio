@@ -4,19 +4,18 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useProfile } from "@/context/ProfileContext";
-import PortfolioImage from "@/components/PortfolioImage";
 
 const NAV_ITEMS = [
+    { name: "Home", href: "#home", id: "home" },
     { name: "About", href: "#about", id: "about" },
     { name: "Projects", href: "#projects", id: "projects" },
-    { name: "Capabilities", href: "#skills", id: "skills" },
     { name: "Achievements", href: "#achievements", id: "achievements" },
-    { name: "Credentials", href: "#certificates", id: "certificates" },
+    { name: "Certificates", href: "#certificates", id: "certificates" },
     { name: "Experience", href: "#experience", id: "experience" },
     { name: "Contact", href: "#contact", id: "contact" },
 ];
 
-const HEADER_OFFSET = 72;
+const HEADER_OFFSET = 72; // Header height (64px) + comfortable breathing room (8px)
 
 const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -29,6 +28,7 @@ const Header = () => {
     const isProgrammaticScroll = useRef(false);
     const scrollLockTimeout = useRef(null);
 
+    // Scroll-based active section detection
     const updateActiveSectionOnScroll = useCallback(() => {
         if (pathname !== "/" || isProgrammaticScroll.current) return;
 
@@ -36,16 +36,19 @@ const Header = () => {
         const windowHeight = window.innerHeight;
         const documentHeight = document.documentElement.scrollHeight;
 
+        // 1. Top of page: always highlight Home
         if (scrollY < 80) {
             setActiveSection("home");
             return;
         }
 
+        // 2. Bottom of page: always highlight Contact
         if (windowHeight + scrollY >= documentHeight - 60) {
             setActiveSection("contact");
             return;
         }
 
+        // 3. Middle sections: find the section that intersects the top offset line
         const triggerPoint = scrollY + HEADER_OFFSET + 40;
         let currentSection = "home";
 
@@ -69,8 +72,10 @@ const Header = () => {
         let ticking = false;
 
         const onScroll = () => {
-            const isScrolledNow = window.scrollY > 24;
-            setScrolled((prev) => (prev !== isScrolledNow ? isScrolledNow : prev));
+            const isScrolledNow = window.scrollY > 30;
+            if (isScrolledNow !== scrolled) {
+                setScrolled(isScrolledNow);
+            }
 
             if (!ticking) {
                 window.requestAnimationFrame(() => {
@@ -82,11 +87,12 @@ const Header = () => {
         };
 
         window.addEventListener("scroll", onScroll, { passive: true });
-        onScroll();
+        onScroll(); // Run immediately on mount
 
         return () => window.removeEventListener("scroll", onScroll);
-    }, [updateActiveSectionOnScroll]);
+    }, [scrolled, updateActiveSectionOnScroll]);
 
+    // Handle deep-link section hash on initial page mount (e.g. /#experience)
     useEffect(() => {
         if (pathname !== "/" || typeof window === "undefined") return;
 
@@ -95,18 +101,20 @@ const Header = () => {
             const match = NAV_ITEMS.find((item) => item.id === hash);
             if (match) {
                 setActiveSection(match.id);
+                // Slight delay to ensure DOM layout is calculated
                 const timer = setTimeout(() => {
                     const el = document.getElementById(match.id);
                     if (el) {
                         const targetY = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
                         window.scrollTo({ top: targetY, behavior: "smooth" });
                     }
-                }, 120);
+                }, 150);
                 return () => clearTimeout(timer);
             }
         }
     }, [pathname]);
 
+    // Listen to browser forward/back buttons (popstate & hashchange)
     useEffect(() => {
         const handleHashOrPop = () => {
             if (pathname !== "/" || typeof window === "undefined") return;
@@ -134,14 +142,16 @@ const Header = () => {
         };
     }, [pathname]);
 
+    // Navigation item click handler with reliable offset & smooth scroll
     const handleNavigation = (item) => {
         setIsOpen(false);
 
         if (pathname !== "/") {
-            router.push(item ? `/${item.href}` : "/");
+            router.push(`/${item.href}`);
             return;
         }
 
+        // Lock scroll listener temporarily during smooth scroll animation
         isProgrammaticScroll.current = true;
         if (scrollLockTimeout.current) {
             clearTimeout(scrollLockTimeout.current);
@@ -150,14 +160,14 @@ const Header = () => {
             isProgrammaticScroll.current = false;
         }, 850);
 
-        if (!item || item.id === "home") {
-            setActiveSection("home");
+        setActiveSection(item.id);
+
+        if (item.id === "home") {
             window.scrollTo({ top: 0, behavior: "smooth" });
             window.history.pushState(null, "", "/");
             return;
         }
 
-        setActiveSection(item.id);
         const element = document.getElementById(item.id);
         if (element) {
             const targetY = element.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
@@ -166,108 +176,97 @@ const Header = () => {
         }
     };
 
-    const nameParts = (profile?.name || "Kevin Adiputra Mahesa").split(" ");
-    const displayBrand = `${nameParts[0] || "Kevin"} ${nameParts[1] || "Adiputra"}`.trim();
+    const nameParts = (profile?.name || "Kevin Adiputra").split(" ");
+    const firstName = nameParts[0] || "Kevin";
+    const restName = nameParts.slice(1, 2).join(" ") || "Adiputra";
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-150 ${
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
                 scrolled
-                    ? "bg-[#0b0d12] border-b border-ink/12"
-                    : "bg-primary border-b border-ink/[0.06]"
+                    ? "bg-primary/85 backdrop-blur-md border-b border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.3)]"
+                    : "bg-primary/40 backdrop-blur-sm border-b border-white/[0.04]"
             }`}
         >
-            <div className="section-shell">
-                <div className="flex items-center justify-between h-14 sm:h-16 gap-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center h-16">
                     <button
                         type="button"
-                        onClick={() => handleNavigation({ id: "home", href: "#home" })}
-                        className="flex items-center gap-2.5 text-left font-display text-sm sm:text-base font-semibold tracking-tight text-ink hover:text-accent transition-colors shrink-0 min-h-[44px]"
-                        aria-label="Return to top of page"
+                        onClick={() => handleNavigation(NAV_ITEMS[0])}
+                        className="flex items-center gap-2 text-left font-display text-base sm:text-lg font-bold tracking-tight text-white hover:text-accent transition-colors"
+                        aria-label="Go to top of homepage"
                     >
                         {siteSettings?.logo_url ? (
-                            <PortfolioImage
+                            <img
                                 src={siteSettings.logo_url}
                                 alt={siteSettings.site_name || profile?.name || "Logo"}
-                                width={120}
-                                height={28}
-                                className="h-6 w-auto object-contain"
+                                className="h-7 w-auto object-contain"
                             />
                         ) : (
-                            <>
-                                <span className="font-mono text-[11px] text-accent border border-accent/40 px-1.5 py-0.5 rounded-sm">
-                                    KA
+                            <span className="flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-accent" />
+                                <span>
+                                    <span className="text-accent">{firstName}</span> {restName}
                                 </span>
-                                <span>{displayBrand}</span>
-                            </>
+                            </span>
                         )}
                     </button>
 
                     {/* Desktop Navigation */}
                     <nav
                         aria-label="Primary navigation"
-                        className="hidden lg:flex items-center gap-6"
+                        className="hidden md:flex items-center gap-1 border border-white/[0.08] bg-secondary/80 backdrop-blur-sm rounded-full px-1.5 py-1"
                     >
                         {NAV_ITEMS.map((item) => {
                             const isActive = pathname === "/" && activeSection === item.id;
                             return (
                                 <button
                                     type="button"
-                                    key={item.id}
+                                    key={item.name}
                                     onClick={() => handleNavigation(item)}
                                     aria-current={isActive ? "location" : undefined}
-                                    className={`relative py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                                    className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider rounded-full transition-all duration-150 ${
                                         isActive
-                                            ? "text-ink"
-                                            : "text-ink-muted hover:text-ink"
+                                            ? "bg-white/[0.12] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                                            : "text-white/65 hover:bg-white/[0.05] hover:text-white"
                                     }`}
                                 >
                                     {item.name}
-                                    <span
-                                        aria-hidden="true"
-                                        className={`absolute left-0 right-0 bottom-0.5 h-[2px] transition-opacity duration-150 ${
-                                            isActive ? "bg-accent opacity-100" : "opacity-0"
-                                        }`}
-                                    />
                                 </button>
                             );
                         })}
                     </nav>
 
-                    {/* Mobile & Tablet Menu Toggle */}
+                    {/* Mobile Menu Toggle */}
                     <button
                         type="button"
-                        className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md border border-ink/15 bg-secondary text-ink hover:border-accent/50 hover:text-accent transition-colors"
+                        className="md:hidden rounded-lg border border-white/10 bg-secondary/80 p-2 text-white hover:border-accent/40 hover:text-accent transition-colors"
                         onClick={() => setIsOpen((prev) => !prev)}
                         aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
                         aria-expanded={isOpen}
                     >
-                        {isOpen ? <X size={18} /> : <Menu size={18} />}
+                        {isOpen ? <X size={20} /> : <Menu size={20} />}
                     </button>
                 </div>
 
-                {/* Mobile & Tablet Navigation Drawer */}
+                {/* Mobile Navigation */}
                 {isOpen && (
-                    <div className="lg:hidden border-t border-ink/10 py-3">
-                        <nav aria-label="Mobile navigation" className="grid gap-1">
-                            {NAV_ITEMS.map((item, idx) => {
+                    <div className="md:hidden pb-4 border-t border-white/[0.08]">
+                        <nav aria-label="Mobile navigation" className="mt-2 grid gap-1 bg-secondary/95 backdrop-blur-md p-2 rounded-xl border border-white/[0.08] shadow-2xl">
+                            {NAV_ITEMS.map((item) => {
                                 const isActive = pathname === "/" && activeSection === item.id;
                                 return (
                                     <button
                                         type="button"
-                                        key={item.id}
+                                        key={item.name}
                                         onClick={() => handleNavigation(item)}
-                                        aria-current={isActive ? "location" : undefined}
-                                        className={`flex items-center justify-between px-3 py-3 text-left text-sm font-medium rounded-md transition-colors min-h-[44px] ${
+                                        className={`px-3.5 py-2.5 text-left text-xs font-mono uppercase tracking-wider rounded-lg transition-colors ${
                                             isActive
-                                                ? "bg-secondary text-accent border border-accent/30"
-                                                : "text-ink-muted hover:bg-secondary/70 hover:text-ink"
+                                                ? "bg-accent/15 text-accent font-semibold border border-accent/30"
+                                                : "text-white/70 hover:bg-white/[0.06] hover:text-white"
                                         }`}
                                     >
-                                        <span>{item.name}</span>
-                                        <span className="font-mono text-[11px] text-ink-subtle">
-                                            0{idx + 1}
-                                        </span>
+                                        {item.name}
                                     </button>
                                 );
                             })}

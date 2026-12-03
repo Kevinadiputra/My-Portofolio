@@ -12,19 +12,31 @@ import {
     CheckCircle2,
     ArrowUpRight,
 } from "lucide-react";
-import PortfolioImage from "@/components/PortfolioImage";
+import { motion } from "framer-motion";
+
+const fadeUpVariants = {
+    hidden: { opacity: 0, y: 12 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.45,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+};
 
 const CATEGORY_LABELS = {
-    "deep-learning": "Deep Learning",
-    "machine-learning": "Machine Learning",
-    nlp: "Natural Language Processing",
-    "data-science": "Data Science",
-    "data-engineering": "Data Engineering",
-    mlops: "MLOps",
+    "deep-learning": "DEEP LEARNING",
+    "machine-learning": "MACHINE LEARNING",
+    nlp: "NATURAL LANGUAGE PROCESSING",
+    "data-science": "DATA SCIENCE",
+    "data-engineering": "DATA ENGINEERING",
+    mlops: "MLOPS",
 };
 
 function formatCategory(cat) {
-    return CATEGORY_LABELS[cat] || String(cat || "Data Science").replace(/-/g, " ");
+    return CATEGORY_LABELS[cat] || String(cat || "DATA SCIENCE").toUpperCase();
 }
 
 export default function ProjectCaseStudy({ project, relatedProjects = [] }) {
@@ -41,330 +53,379 @@ export default function ProjectCaseStudy({ project, relatedProjects = [] }) {
             : "ML Engineer & Data Scientist");
 
     return (
-        <div className="min-h-screen bg-primary text-ink pb-24">
+        <div className="min-h-screen bg-primary text-white selection:bg-accent selection:text-primary pb-28">
             {/* Sticky Navigation Bar */}
-            <header className="sticky top-0 z-40 bg-[#0b0d12]/95 border-b border-ink/10">
-                <div className="section-shell h-14 sm:h-16 flex items-center justify-between gap-4">
+            <div className="sticky top-0 z-40 bg-primary/90 backdrop-blur-md border-b border-white/10">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <Link
                         href="/#projects"
-                        className="group inline-flex items-center gap-2 text-ink-muted hover:text-accent text-xs sm:text-sm font-medium transition-colors py-2"
+                        className="group flex items-center gap-2 text-white/70 hover:text-accent font-mono text-xs uppercase tracking-wider transition-colors"
                     >
-                        <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
+                        <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
                         <span>Back to Projects</span>
                     </Link>
-                    <span className="font-mono text-[11px] text-ink-subtle tracking-wider uppercase truncate">
-                        Case Study · {formatCategory(project.category)}
+                    <span className="font-mono text-[11px] text-white/45 tracking-wider uppercase">
+                        CASE STUDY / {formatCategory(project.category)}
                     </span>
                 </div>
-            </header>
+            </div>
 
-            <main className="section-shell mt-10 sm:mt-12">
-                {/* 1. Case Study Hero */}
-                <div className="border-b border-ink/10 pb-10 mb-10">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                        <div className="lg:col-span-7">
-                            <span className="section-kicker mb-3 block">
-                                {formatCategory(project.category)} · {project.year || "2026"}
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+                {/* 1. Project Hero */}
+                <div className="border-b border-white/[0.08] pb-12 mb-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-10 items-start">
+                        <div>
+                            <span className="font-mono text-xs text-accent uppercase tracking-wider mb-3 block font-semibold">
+                                {formatCategory(project.category)} / {project.year || "2026"}
                             </span>
-                            <h1 className="h1 text-ink">
+                            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-white">
                                 {project.title}
                             </h1>
-                            <p className="mt-4 text-ink-muted text-base sm:text-lg leading-relaxed max-w-[60ch]">
+                            <p className="mt-5 text-white/75 font-body text-base sm:text-lg leading-relaxed max-w-3xl">
                                 {project.tagline || project.description}
                             </p>
 
                             <div className="mt-6 flex flex-wrap gap-2">
                                 {(project.technologies || []).map((tech) => (
-                                    <span key={tech} className="chip">
+                                    <span key={tech} className="chip border-accent/25 text-accent rounded-md">
                                         {tech}
                                     </span>
                                 ))}
                             </div>
 
-                            {/* Action Links */}
-                            {(project.liveUrl && project.liveUrl !== "#") ||
-                            (project.githubUrl && project.githubUrl !== "#") ? (
-                                <div className="mt-7 flex flex-wrap gap-3">
-                                    {project.liveUrl && project.liveUrl !== "#" && (
-                                        <a
-                                            href={project.liveUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="btn btn-accent"
-                                        >
-                                            <ExternalLink size={15} />
-                                            <span>Open Live Demo / Notebook</span>
-                                        </a>
-                                    )}
-                                    {project.githubUrl && project.githubUrl !== "#" && (
-                                        <a
-                                            href={project.githubUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="btn btn-tertiary"
-                                        >
-                                            <Github size={15} />
-                                            <span>View Repository</span>
-                                        </a>
-                                    )}
-                                </div>
-                            ) : null}
+                            {/* Action Links in Hero */}
+                            <div className="mt-7 flex flex-wrap gap-3">
+                                {project.liveUrl && project.liveUrl !== "#" && (
+                                    <a
+                                        href={project.liveUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 rounded-lg border border-accent bg-accent hover:bg-accent-hover text-primary px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_2px_8px_rgba(104,212,204,0.2)]"
+                                    >
+                                        <ExternalLink size={14} />
+                                        <span>Open Live Demo / Notebook</span>
+                                    </a>
+                                )}
+                                {project.githubUrl && project.githubUrl !== "#" && (
+                                    <a
+                                        href={project.githubUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 rounded-lg border border-white/20 hover:border-accent hover:text-accent px-5 py-2.5 font-mono text-xs uppercase tracking-wider transition-colors bg-secondary/70 shadow-sm"
+                                    >
+                                        <Github size={14} />
+                                        <span>View Repository</span>
+                                    </a>
+                                )}
+                            </div>
                         </div>
 
                         {/* Metadata Summary Panel */}
-                        <dl className="lg:col-span-5 rounded-md border border-ink/12 bg-secondary p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="border-b sm:border-b-0 sm:border-r border-ink/10 pb-3 sm:pb-0 sm:pr-4">
-                                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle mb-1">
+                        <div className="rounded-2xl border border-white/[0.08] bg-secondary/80 p-6 sm:p-7 grid grid-cols-2 gap-y-6 gap-x-4 font-mono shadow-lg">
+                            <div className="border-r border-white/10 pr-4">
+                                <span className="block text-[10px] uppercase tracking-wider text-white/45 mb-1">
                                     Role
-                                </dt>
-                                <dd className="flex items-center gap-2 text-xs sm:text-sm text-ink font-medium">
+                                </span>
+                                <div className="flex items-center gap-2 text-xs sm:text-sm text-white font-semibold">
                                     <Cpu size={14} className="text-accent shrink-0" />
                                     <span>{primaryRole}</span>
-                                </dd>
+                                </div>
                             </div>
-                            <div className="border-b sm:border-b-0 border-ink/10 pb-3 sm:pb-0 sm:pl-2">
-                                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle mb-1">
+                            <div className="pl-2">
+                                <span className="block text-[10px] uppercase tracking-wider text-white/45 mb-1">
                                     Status
-                                </dt>
-                                <dd className="flex items-center gap-2 text-xs sm:text-sm text-ink font-medium">
+                                </span>
+                                <div className="flex items-center gap-2 text-xs sm:text-sm text-white font-semibold">
                                     <CheckCircle2 size={14} className="text-accent shrink-0" />
                                     <span>{project.status || "Completed"}</span>
-                                </dd>
+                                </div>
                             </div>
-                            <div className="border-b sm:border-b-0 sm:border-t sm:border-r border-ink/10 pb-3 sm:pb-0 sm:pt-4 sm:pr-4">
-                                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle mb-1">
+                            <div className="border-t border-r border-white/10 pt-5 pr-4">
+                                <span className="block text-[10px] uppercase tracking-wider text-white/45 mb-1">
                                     Category
-                                </dt>
-                                <dd className="flex items-center gap-2 text-xs sm:text-sm text-ink font-medium">
+                                </span>
+                                <div className="flex items-center gap-2 text-xs sm:text-sm text-white font-semibold">
                                     <Clock size={14} className="text-accent shrink-0" />
                                     <span>{formatCategory(project.category)}</span>
-                                </dd>
+                                </div>
                             </div>
-                            <div className="sm:border-t border-ink/10 sm:pt-4 sm:pl-2">
-                                <dt className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle mb-1">
+                            <div className="border-t border-white/10 pt-5 pl-2">
+                                <span className="block text-[10px] uppercase tracking-wider text-white/45 mb-1">
                                     Year
-                                </dt>
-                                <dd className="flex items-center gap-2 text-xs sm:text-sm text-ink font-medium">
+                                </span>
+                                <div className="flex items-center gap-2 text-xs sm:text-sm text-white font-semibold">
                                     <Calendar size={14} className="text-accent shrink-0" />
                                     <span>{project.year || "2026"}</span>
-                                </dd>
+                                </div>
                             </div>
-                        </dl>
+                        </div>
                     </div>
                 </div>
 
-                {/* 2. Primary Visual */}
+                {/* 2. Featured Visual */}
                 {project.image && (
-                    <div className="mb-14 overflow-hidden rounded-md border border-ink/12 aspect-[16/9] max-h-[500px] w-full bg-secondary relative">
-                        <PortfolioImage
+                    <div className="mb-16 overflow-hidden rounded-2xl border border-white/[0.08] aspect-[16/9] max-h-[520px] w-full bg-secondary relative shadow-xl">
+                        <img
                             src={project.image}
                             alt={project.title}
-                            fill
-                            priority
-                            sizes="(max-width: 1200px) 100vw, 1152px"
-                            className="object-cover"
+                            className="w-full h-full object-cover"
                         />
                     </div>
                 )}
 
-                {/* 3. Case Study Body */}
-                <div className="grid grid-cols-1 lg:grid-cols-[210px_1fr] gap-10 lg:gap-14 items-start mb-20">
+                {/* Case Study Body */}
+                <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-12 lg:gap-16 items-start mb-20">
                     {/* Section Jump Links */}
                     <nav
                         aria-label="Case study sections"
-                        className="lg:sticky lg:top-24 space-y-2.5 text-xs border-l border-ink/10 pl-4"
+                        className="lg:sticky lg:top-24 space-y-3 text-xs font-mono border-l border-white/10 pl-4"
                     >
-                        <a href="#overview" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
+                        <a href="#overview" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
                             01. Overview
                         </a>
                         {project.challenge && (
-                            <a href="#challenge" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
+                            <a href="#challenge" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
                                 02. Challenge
                             </a>
                         )}
                         {project.solution && (
-                            <a href="#solution" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
-                                03. Technical Approach
+                            <a href="#solution" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
+                                03. Solution
                             </a>
                         )}
                         {project.process?.length > 0 && (
-                            <a href="#process" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
+                            <a href="#process" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
                                 04. Engineering Process
                             </a>
                         )}
                         {project.metrics?.length > 0 && (
-                            <a href="#results" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
+                            <a href="#results" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
                                 05. Verifiable Metrics
                             </a>
                         )}
                         {project.gallery?.length > 0 && (
-                            <a href="#gallery" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
+                            <a href="#gallery" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
                                 06. Artifacts & Visuals
                             </a>
                         )}
                         {project.learnings?.length > 0 && (
-                            <a href="#learnings" className="block text-ink-muted hover:text-accent transition-colors py-0.5">
+                            <a href="#learnings" className="block uppercase tracking-wider text-white/55 hover:text-accent transition-colors">
                                 07. Key Learnings
                             </a>
                         )}
                     </nav>
 
-                    <div className="space-y-14 max-w-[68ch]">
+                    <div className="space-y-16">
                         {/* Overview */}
-                        <section id="overview" className="scroll-mt-24 space-y-3">
-                            <h2 className="h3 text-ink">01. Context & Overview</h2>
-                            <p className="text-ink-muted leading-[1.7] text-[15px] sm:text-base">
+                        <motion.section
+                            id="overview"
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true }}
+                            variants={fadeUpVariants}
+                            className="scroll-mt-24 space-y-3"
+                        >
+                            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                                01. Overview
+                            </h2>
+                            <p className="text-white/75 leading-relaxed font-body text-base">
                                 {project.overview || project.fullDescription || project.description}
                             </p>
-                        </section>
+                        </motion.section>
 
                         {/* Challenge */}
                         {project.challenge && (
-                            <section id="challenge" className="scroll-mt-24 space-y-3">
-                                <h2 className="h3 text-ink">02. Problem & Technical Challenge</h2>
-                                <p className="text-ink-muted leading-[1.7] text-[15px] sm:text-base">
+                            <motion.section
+                                id="challenge"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true }}
+                                variants={fadeUpVariants}
+                                className="scroll-mt-24 space-y-3"
+                            >
+                                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                                    02. Problem & Technical Challenge
+                                </h2>
+                                <p className="text-white/75 leading-relaxed font-body text-base">
                                     {project.challenge}
                                 </p>
-                            </section>
+                            </motion.section>
                         )}
 
                         {/* Solution */}
                         {project.solution && (
-                            <section
+                            <motion.section
                                 id="solution"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true }}
+                                variants={fadeUpVariants}
                                 className="scroll-mt-24 space-y-3 border-l-2 border-accent pl-5"
                             >
-                                <h2 className="h3 text-accent">03. Engineering Approach & Solution</h2>
-                                <p className="text-ink leading-[1.7] text-[15px] sm:text-base">
+                                <h2 className="font-display text-xl sm:text-2xl font-bold text-accent">
+                                    03. Engineering Approach & Solution
+                                </h2>
+                                <p className="text-white/80 leading-relaxed font-body text-base">
                                     {project.solution}
                                 </p>
-                            </section>
+                            </motion.section>
                         )}
 
                         {/* Process */}
                         {project.process && project.process.length > 0 && (
-                            <section id="process" className="scroll-mt-24 space-y-5">
-                                <h2 className="h3 text-ink">04. Engineering Process</h2>
-                                <div className="divide-y divide-ink/10 border-t border-b border-ink/10">
+                            <motion.section
+                                id="process"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true }}
+                                variants={fadeUpVariants}
+                                className="scroll-mt-24 space-y-6"
+                            >
+                                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                                    04. Engineering Process
+                                </h2>
+                                <div className="relative pl-8 border-l border-white/15 space-y-8 py-1">
                                     {project.process.map((step, i) => (
-                                        <div
-                                            key={i}
-                                            className="py-4 grid grid-cols-[36px_1fr] gap-3 items-start"
-                                        >
-                                            <span className="font-mono text-xs text-accent pt-0.5">
+                                        <div key={i} className="relative">
+                                            <div className="absolute -left-[41px] top-0.5 flex h-6 w-6 items-center justify-center border border-accent bg-primary text-[10px] font-mono text-accent">
                                                 {String(i + 1).padStart(2, "0")}
-                                            </span>
-                                            <div>
-                                                <h3 className="font-display text-base font-semibold text-ink mb-1">
-                                                    {step.phase}
-                                                </h3>
-                                                <p className="text-ink-muted text-sm leading-relaxed">
-                                                    {step.description}
-                                                </p>
                                             </div>
+                                            <h3 className="font-display text-base font-bold text-white mb-1">
+                                                {step.phase}
+                                            </h3>
+                                            <p className="text-white/70 text-sm leading-relaxed font-body">
+                                                {step.description}
+                                            </p>
                                         </div>
                                     ))}
                                 </div>
-                            </section>
+                            </motion.section>
                         )}
 
                         {/* Metrics */}
                         {project.metrics && project.metrics.length > 0 && (
-                            <section id="results" className="scroll-mt-24 space-y-5">
-                                <h2 className="h3 text-ink">05. Verifiable Results & Metrics</h2>
+                            <motion.section
+                                id="results"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true }}
+                                variants={fadeUpVariants}
+                                className="scroll-mt-24 space-y-5"
+                            >
+                                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                                    05. Verifiable Results & Metrics
+                                </h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {project.metrics.map((metric, i) => (
                                         <div
                                             key={i}
-                                            className="rounded-md border border-ink/12 bg-secondary p-5"
+                                            className="border border-white/10 bg-secondary/70 p-6"
                                         >
-                                            <span className="block text-2xl sm:text-3xl font-display font-semibold text-accent leading-none mb-2 tabular-nums">
+                                            <span className="block text-3xl sm:text-4xl font-display font-bold text-accent leading-none mb-2">
                                                 {metric.value}
                                             </span>
-                                            <span className="block text-xs font-medium uppercase tracking-wider text-ink mb-1">
+                                            <span className="block font-mono text-xs uppercase tracking-wider text-white font-semibold mb-1">
                                                 {metric.label}
                                             </span>
-                                            <span className="block text-xs text-ink-muted">
+                                            <span className="block text-xs text-white/55">
                                                 {metric.description}
                                             </span>
                                         </div>
                                     ))}
                                 </div>
-                            </section>
+                            </motion.section>
                         )}
 
                         {/* Gallery */}
                         {project.gallery && project.gallery.length > 0 && (
-                            <section id="gallery" className="scroll-mt-24 space-y-5">
-                                <h2 className="h3 text-ink">06. Artifacts, Plots & Dashboards</h2>
+                            <motion.section
+                                id="gallery"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true }}
+                                variants={fadeUpVariants}
+                                className="scroll-mt-24 space-y-5"
+                            >
+                                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                                    06. Artifacts, Plots & Dashboards
+                                </h2>
                                 <div className="grid gap-6 md:grid-cols-2">
                                     {project.gallery.map((item, idx) => (
-                                        <figure
+                                        <div
                                             key={idx}
-                                            className="rounded-md border border-ink/12 bg-secondary overflow-hidden"
+                                            className="border border-white/10 bg-secondary/60 p-4 space-y-3"
                                         >
-                                            <div className="relative overflow-hidden aspect-[4/3] w-full border-b border-ink/10 bg-primary">
-                                                <PortfolioImage
+                                            <div className="overflow-hidden aspect-[4/3] w-full border border-white/10 bg-primary">
+                                                <img
                                                     src={item.image}
                                                     alt={item.title}
-                                                    fill
-                                                    sizes="(max-width: 768px) 100vw, 400px"
-                                                    className="object-cover"
+                                                    loading="lazy"
+                                                    className="w-full h-full object-cover"
                                                 />
                                             </div>
-                                            <figcaption className="p-4">
-                                                <div className="font-display font-semibold text-ink text-sm">
+                                            <div>
+                                                <h3 className="font-display font-bold text-white text-sm">
                                                     {item.title}
-                                                </div>
-                                                {item.description && (
-                                                    <p className="mt-1 text-xs text-ink-muted leading-relaxed">
-                                                        {item.description}
-                                                    </p>
-                                                )}
-                                            </figcaption>
-                                        </figure>
+                                                </h3>
+                                                <p className="mt-1 text-xs text-white/60 leading-relaxed">
+                                                    {item.description}
+                                                </p>
+                                            </div>
+                                        </div>
                                     ))}
                                 </div>
-                            </section>
+                            </motion.section>
                         )}
 
                         {/* Learnings */}
                         {project.learnings && project.learnings.length > 0 && (
-                            <section id="learnings" className="scroll-mt-24 space-y-4">
-                                <h2 className="h3 text-ink">07. Key Technical Learnings</h2>
-                                <ul className="divide-y divide-ink/10 border-t border-b border-ink/10">
+                            <motion.section
+                                id="learnings"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true }}
+                                variants={fadeUpVariants}
+                                className="scroll-mt-24 space-y-4"
+                            >
+                                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                                    07. Key Technical Learnings
+                                </h2>
+                                <div className="grid gap-3">
                                     {project.learnings.map((learning, i) => (
-                                        <li
+                                        <div
                                             key={i}
-                                            className="py-3.5 flex gap-3.5 items-start text-sm text-ink-muted"
+                                            className="flex gap-3.5 items-start border border-white/10 bg-secondary/50 p-4 text-sm text-white/75"
                                         >
-                                            <span className="font-mono text-xs text-accent font-medium mt-0.5 shrink-0">
-                                                {String(i + 1).padStart(2, "0")}
+                                            <span className="font-mono text-xs text-accent font-semibold mt-0.5">
+                                                {String(i + 1).padStart(2, "0")}.
                                             </span>
                                             <span className="leading-relaxed">{learning}</span>
-                                        </li>
+                                        </div>
                                     ))}
-                                </ul>
-                            </section>
+                                </div>
+                            </motion.section>
                         )}
                     </div>
                 </div>
 
                 {/* Related Case Studies */}
                 {relatedProjects && relatedProjects.length > 0 && (
-                    <div className="border-t border-ink/10 pt-12">
-                        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                    <div className="border-t border-white/[0.08] pt-16">
+                        <div className="mb-8 flex items-center justify-between">
                             <div>
-                                <span className="section-kicker block mb-1">
+                                <span className="font-mono text-xs uppercase tracking-wider text-accent block mb-1 font-semibold">
                                     Continue Exploring
                                 </span>
-                                <h2 className="h3 text-ink">Related Case Studies</h2>
+                                <h2 className="font-display text-2xl font-bold text-white">
+                                    Other Case Studies
+                                </h2>
                             </div>
                             <Link
                                 href="/#projects"
-                                className="text-xs sm:text-sm font-medium text-accent hover:underline"
+                                className="font-mono text-xs text-accent hover:underline flex items-center gap-1"
                             >
-                                All projects &rarr;
+                                <span>View all projects</span>
+                                <span>&rarr;</span>
                             </Link>
                         </div>
 
@@ -373,20 +434,20 @@ export default function ProjectCaseStudy({ project, relatedProjects = [] }) {
                                 <Link
                                     key={proj.id || proj.slug}
                                     href={`/projects/${proj.slug}`}
-                                    className="group rounded-md border border-ink/12 bg-secondary hover:border-accent/45 p-5 flex flex-col justify-between gap-4 transition-colors"
+                                    className="group rounded-xl border border-white/[0.08] bg-secondary/70 hover:border-accent/40 p-5 flex flex-col justify-between gap-4 transition-all duration-200 shadow-md"
                                 >
                                     <div>
-                                        <span className="font-mono text-[11px] text-accent">
+                                        <span className="font-mono text-[10px] uppercase tracking-wider text-accent">
                                             {formatCategory(proj.category)}
                                         </span>
-                                        <h3 className="font-display text-base font-semibold text-ink group-hover:text-accent transition-colors mt-1.5 leading-snug">
+                                        <h3 className="font-display text-base font-bold text-white group-hover:text-accent transition-colors mt-1.5 leading-snug">
                                             {proj.title}
                                         </h3>
-                                        <p className="text-xs text-ink-muted mt-2 line-clamp-2">
+                                        <p className="text-xs text-white/60 mt-2 line-clamp-2">
                                             {proj.description || proj.tagline}
                                         </p>
                                     </div>
-                                    <div className="flex items-center justify-between pt-3 border-t border-ink/10 text-xs font-medium text-accent">
+                                    <div className="flex items-center justify-between pt-3 border-t border-white/10 font-mono text-xs text-accent">
                                         <span>Read case study</span>
                                         <ArrowUpRight size={14} />
                                     </div>
